@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión | STAYFLOW</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body class="fondo-login">
+
+  <main class="tarjeta-login">
+    <a href="index.html" class="tarjeta-login__volver" aria-label="Volver al inicio">&#8592;</a>
+
+    <img src="imgs/Logo.png" class="tarjeta-login__logo" alt="Logotipo de SYFT Solutions">
+    <h1 class="tarjeta-login__titulo">Iniciar sesión</h1>
+    <p class="tarjeta-login__subtitulo">Accede con tu cuenta de STAYFLOW</p>
+
+    <div id="alertaLogin"></div>
+
+    <form id="formularioLogin" novalidate>
+      <div class="campo">
+        <label class="campo__etiqueta" for="tipoUsuario">Tipo de usuario</label>
+        <select class="campo__control" id="tipoUsuario">
+          <option value="cliente">Cliente</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="usuario">Usuario o correo electrónico</label>
+        <input class="campo__control" id="usuario" type="text" autocomplete="username"
+          placeholder="juan.perez@correo.com">
+        <span class="campo__error">Escriba su usuario o correo.</span>
+      </div>
+
+      <div class="campo">
+        <label class="campo__etiqueta" for="clave">Contraseña</label>
+        <input class="campo__control" id="clave" type="password" autocomplete="current-password"
+          placeholder="Mínimo 8 caracteres">
+        <span class="campo__error">La contraseña debe tener al menos 8 caracteres.</span>
+      </div>
+
+      <div class="text-end mb-3">
+        <a href="#" class="tarjeta-login__enlace">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <button type="submit" class="btn btn-marca w-100">Ingresar</button>
+    </form>
+
+    <p class="tarjeta-login__pie">
+      ¿No tienes cuenta? <a href="#">Regístrate</a>
+    </p>
+  </main>
+
+  <script src="js/formato.js"></script>
+  <script src="js/validacion.js"></script>
+  <script src="js/datos.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,459 @@
+/* ============================================================
+   STAYFLOW - Hoja de componentes
+   Estilos de los componentes reutilizables definidos en
+   js/componentes.js. Cada bloque corresponde a un componente
+   del catalogo de la evidencia GA7-220501096-AA4-EV02.
+   ============================================================ */
+
+/* ---------------- C-01 Tarjeta ---------------- */
+
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.tarjeta__cuerpo {
+  padding: 22px;
+}
+
+.tarjeta__titulo {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+/* ---------------- C-02 Tarjeta de hotel ---------------- */
+
+.tarjeta-hotel {
+  display: grid;
+  grid-template-columns: 260px 1fr auto;
+  gap: 0;
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  transition: transform var(--transicion), box-shadow var(--transicion);
+}
+
+.tarjeta-hotel:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-alta);
+}
+
+.tarjeta-hotel__imagen {
+  width: 100%;
+  height: 100%;
+  min-height: 168px;
+  object-fit: cover;
+}
+
+.tarjeta-hotel__cuerpo {
+  padding: 18px 22px;
+}
+
+.tarjeta-hotel__nombre {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+.tarjeta-hotel__ubicacion {
+  margin: 4px 0 10px;
+  font-size: 0.86rem;
+  color: var(--color-texto-suave);
+}
+
+.tarjeta-hotel__servicios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tarjeta-hotel__precio {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.tarjeta-hotel__precio span {
+  font-weight: 400;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.tarjeta-hotel__acciones {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 22px 18px 0;
+}
+
+/* ---------------- C-03 Insignia ---------------- */
+
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  background: #ece7ff;
+  color: var(--color-primario);
+}
+
+.insignia--exito {
+  background: #e3f6ec;
+  color: var(--color-exito);
+}
+
+.insignia--alerta {
+  background: #ffe9e9;
+  color: var(--color-acento);
+}
+
+.insignia--neutra {
+  background: #eef1f7;
+  color: #4b5566;
+}
+
+.insignia--estrella {
+  background: #fff5df;
+  color: #a86b00;
+}
+
+/* ---------------- C-04 Tabla de datos ---------------- */
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  background: var(--color-superficie);
+}
+
+.tabla-datos thead th {
+  background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 11px 14px;
+  white-space: nowrap;
+}
+
+.tabla-datos thead th:first-child {
+  border-top-left-radius: var(--radio-pequeno);
+}
+
+.tabla-datos thead th:last-child {
+  border-top-right-radius: var(--radio-pequeno);
+}
+
+.tabla-datos tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: middle;
+}
+
+.tabla-datos tbody tr:hover {
+  background: #f7f5ff;
+}
+
+.tabla-datos__vacio {
+  padding: 26px;
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-style: italic;
+}
+
+/* ---------------- C-05 Panel de pestanas ---------------- */
+
+.panel-pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  border: none;
+}
+
+.panel-pestanas .nav-link {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.panel-pestanas .nav-link:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.panel-pestanas .nav-link.active {
+  background: #ffffff;
+  color: var(--color-primario);
+  border-color: #ffffff;
+}
+
+/* ---------------- C-06 Modal ---------------- */
+
+.modal-contenido {
+  border: none;
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.modal-contenido .modal-header {
+  background: linear-gradient(90deg, var(--color-primario), var(--color-secundario));
+  color: #ffffff;
+  border: none;
+}
+
+.modal-contenido .modal-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.modal-contenido .modal-footer {
+  border-top: 1px solid var(--color-borde);
+}
+
+/* ---------------- C-07 Alerta ---------------- */
+
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radio-pequeno);
+  border-left: 4px solid var(--color-secundario);
+  background: #eaf4ff;
+  color: #0b3f77;
+  font-size: 0.88rem;
+}
+
+.alerta--exito {
+  border-left-color: var(--color-exito);
+  background: #e6f7ee;
+  color: #14603f;
+}
+
+.alerta--error {
+  border-left-color: var(--color-acento);
+  background: #ffecec;
+  color: #8f1414;
+}
+
+.alerta[hidden] {
+  display: none;
+}
+
+/* ---------------- C-08 Tarjeta de resumen ---------------- */
+
+.tarjeta-resumen {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radio);
+  padding: 18px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.tarjeta-resumen__etiqueta {
+  display: block;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  opacity: 0.85;
+}
+
+.tarjeta-resumen__valor {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tarjeta-resumen__detalle {
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
+
+/* ---------------- C-09 Resena ---------------- */
+
+.resena {
+  display: flex;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.resena:last-child {
+  border-bottom: none;
+}
+
+.resena__avatar {
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+}
+
+.resena__cuerpo {
+  flex: 1;
+}
+
+.resena__autor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+.resena__fecha {
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+
+.resena__texto {
+  margin: 4px 0 0;
+  color: #3a4150;
+  font-size: 0.9rem;
+}
+
+.resena__acciones {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* ---------------- C-10 Resumen de pago ---------------- */
+
+.resumen-pago {
+  background: #f7f5ff;
+  border: 1px dashed #c9bcff;
+  border-radius: var(--radio-pequeno);
+  padding: 16px 18px;
+}
+
+.resumen-pago__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  padding: 4px 0;
+  color: #3a4150;
+}
+
+.resumen-pago__total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #d8ceff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+/* ---------------- C-11 Campo de formulario ---------------- */
+
+.campo {
+  margin-bottom: 16px;
+}
+
+.campo__etiqueta {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #39404e;
+}
+
+.campo__control {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  color: var(--color-texto);
+  background: #ffffff;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pequeno);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.campo__control:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(95, 37, 252, 0.16);
+}
+
+.campo--error .campo__control {
+  border-color: var(--color-acento);
+}
+
+.campo__error {
+  display: none;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: var(--color-acento);
+}
+
+.campo--error .campo__error {
+  display: block;
+}
+
+/* ---------------- C-12 Grupo de acciones ---------------- */
+
+.grupo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grupo-acciones .btn {
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+/* ---------------- C-13 Estado vacio ---------------- */
+
+.estado-vacio {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
+.estado-vacio strong {
+  display: block;
+  color: var(--color-profundo);
+  margin-bottom: 4px;
+}
+
+@media (max-width: 900px) {
+  .tarjeta-hotel {
+    grid-template-columns: 1fr;
+  }
+
+  .tarjeta-hotel__acciones {
+    flex-direction: row;
+    padding: 0 22px 18px;
+  }
+}

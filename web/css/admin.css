@@ -1,0 +1,92 @@
+/* ============================================================
+   STAYFLOW - Panel administrativo
+   ============================================================ */
+
+.fondo-admin {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #1b0f4d 0%, #3a1bbf 55%, #027dfb 100%);
+}
+
+.panel-admin {
+  padding: 26px 0 46px;
+}
+
+.panel-admin__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+.panel-admin__titulo {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.panel-admin__subtitulo {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  opacity: 0.82;
+}
+
+.panel-admin__fecha {
+  font-size: 0.84rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+.rejilla-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.panel-admin__bloque {
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  padding: 20px;
+  box-shadow: var(--sombra-alta);
+}
+
+.panel-admin__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.panel-admin__barra h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+.panel-admin__barra p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.panel-admin__scroll {
+  overflow-x: auto;
+}
+
+#botonAccionPanel {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .rejilla-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

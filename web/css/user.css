@@ -1,0 +1,128 @@
+/* ============================================================
+   STAYFLOW - Pantallas del cliente
+   ============================================================ */
+
+.portada-busqueda {
+  background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+  color: #ffffff;
+  padding: 38px 0 34px;
+}
+
+.portada-busqueda__titulo {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.portada-busqueda__texto {
+  margin: 0 0 22px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.formulario-busqueda {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radio);
+  padding: 16px;
+}
+
+.formulario-busqueda .campo {
+  margin-bottom: 0;
+}
+
+.formulario-busqueda .campo__etiqueta {
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.formulario-busqueda .campo__control {
+  border: none;
+}
+
+.resultados {
+  display: grid;
+  gap: 16px;
+}
+
+.resultados__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.resultados__conteo {
+  font-size: 0.84rem;
+  color: var(--color-texto-suave);
+}
+
+.detalle-hotel {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.detalle-hotel__portada {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.detalle-hotel__datos {
+  font-size: 0.9rem;
+  color: #3a4150;
+}
+
+.detalle-hotel__datos p {
+  margin: 0 0 8px;
+}
+
+.precio-total {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-profundo);
+}
+
+.reserva-confirmada {
+  display: grid;
+  place-items: center;
+  min-height: 62vh;
+}
+
+.reserva-confirmada__marca {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e3f6ec;
+  color: var(--color-exito);
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin: 0 auto 12px;
+}
+
+@media (max-width: 900px) {
+  .formulario-busqueda {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .formulario-busqueda .boton-buscar {
+    grid-column: span 2;
+  }
+
+  .detalle-hotel {
+    grid-template-columns: 1fr;
+  }
+}

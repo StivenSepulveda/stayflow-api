@@ -4,7 +4,8 @@ API REST del sistema de reservas hoteleras **STAYFLOW**, proyecto formativo de S
 para la ficha 3186606 del SENA.
 
 - **Aprendiz:** Stiven Sepúlveda Benavides
-- **Evidencias:** GA7-220501096-AA2-EV01 (codificación de módulos) y GA7-220501096-AA5-EV04 (API)
+- **Evidencias:** GA7-220501096-AA2-EV01 (codificación de módulos), GA7-220501096-AA4-EV03
+  (componente front-end) y GA7-220501096-AA5-EV04 (API)
 - **Stack:** Node.js 22, Express 4.21, MySQL 8.0, ESLint 8 y Prettier 3
 
 ## Requisitos
@@ -59,6 +60,31 @@ src/
 ```
 
 Las dependencias solo apuntan hacia abajo: `routes` → `controllers` → `services` → `repositories`.
+
+## Front-end
+
+La carpeta `web/` contiene la interfaz de STAYFLOW construida con HTML5, CSS3, JavaScript
+clásico y Bootstrap 5.3.3. No requiere compilación: se abre con doble clic sobre
+`web/index.html` o se publica en cualquier servidor estático.
+
+```
+web/
+  index.html          portada
+  login.html          inicio de sesión
+  user/               buscador, detalle del hotel, pago y resumen de la reserva
+  admin/              panel administrativo con seis secciones
+  css/                base, componentes, login, user y admin
+  js/                 datos, formato, validación, componentes, sesión y pantallas
+  imgs/               logotipo de SYFT Solutions
+```
+
+Los scripts se cargan en un orden fijo: `formato.js`, `validacion.js`, `datos.js`,
+`componentes.js`, `app.js` y el archivo propio de cada pantalla. El objeto global `SYFT`
+agrupa los módulos y evita el uso de variables sueltas.
+
+La conexión con la API se controla con la constante `USAR_API` de `js/datos.js`. Con
+`USAR_API = false` la interfaz trabaja con los datos de demostración y funciona sin servidor;
+con `USAR_API = true` la lista de hoteles se consulta en `http://127.0.0.1:3000/api/v1`.
 
 ## Ejemplo de uso
 

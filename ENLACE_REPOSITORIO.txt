@@ -1,7 +1,8 @@
 ENLACE DEL REPOSITORIO
 ======================
 
-Evidencias: GA7-220501096-AA2-EV01 y GA7-220501096-AA5-EV04
+Evidencias: GA7-220501096-AA2-EV01, GA7-220501096-AA4-EV03 y
+GA7-220501096-AA5-EV04
 Aprendiz: Stiven Sepulveda Benavides - Ficha 3186606
 Programa: Analisis y Desarrollo de Software
 
@@ -23,6 +24,10 @@ src/middlewares/            Manejo centralizado de errores
 src/utils/                  Respuestas, bitacora y utilidades
 sql/                        Scripts de estructura, datos y consultas de la base
                             de datos stayflow
+web/                        Interfaz de STAYFLOW en HTML5, CSS3, JavaScript y
+                            Bootstrap 5.3.3: portada, inicio de sesion, modulo
+                            del cliente y panel administrativo. Incluye
+                            web/README.md con el detalle de cada archivo.
 
 El archivo .env no se publica porque contiene las credenciales de la base de
 datos. En su lugar se publica .env.example con los nombres de las variables.
@@ -39,3 +44,15 @@ Instrucciones de ejecucion
    npm start
 6. Probar los endpoints con la coleccion Postman incluida en la evidencia
    GA7-220501096-AA5-EV04.
+
+Interfaz grafica
+----------------
+La carpeta web/ no necesita compilacion. Se abre web/index.html en el navegador
+o se publica en un servidor estatico, por ejemplo:
+
+   cd web
+   python -m http.server 8099
+
+Luego se visita http://127.0.0.1:8099/index.html. Con la constante USAR_API de
+web/js/datos.js en false, la interfaz funciona con datos de demostracion; con
+USAR_API en true consulta la API en http://127.0.0.1:3000/api/v1.
