@@ -1,0 +1,91 @@
+# STAYFLOW API
+
+API REST del sistema de reservas hoteleras **STAYFLOW**, proyecto formativo de SYFT Solutions
+para la ficha 3186606 del SENA.
+
+- **Aprendiz:** Stiven Sepúlveda Benavides
+- **Evidencias:** GA7-220501096-AA2-EV01 (codificación de módulos) y GA7-220501096-AA5-EV04 (API)
+- **Stack:** Node.js 22, Express 4.21, MySQL 8.0, ESLint 8 y Prettier 3
+
+## Requisitos
+
+- Node.js 22 o superior
+- MySQL 8.0 con la base `stayflow` creada (scripts de la evidencia GA6-AA2-EV03)
+- Usuario de aplicación `stayflow_app` con permisos de lectura y escritura
+
+## Instalación
+
+```bash
+npm install
+copy .env.example .env      # en Windows
+```
+
+Ajuste en `.env` el puerto y las credenciales de MySQL. El archivo `.env` no se versiona.
+
+## Ejecución
+
+```bash
+npm start        # inicia el servidor en http://127.0.0.1:3000/api/v1
+npm run dev      # reinicia automáticamente al guardar
+npm run lint     # verifica las reglas de ESLint
+npm run format   # aplica el formato de Prettier
+```
+
+## Endpoints
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/v1/salud` | Estado del servicio y versión de MySQL |
+| GET | `/api/v1/hoteles` | Lista hoteles activos (filtros `ciudad`, `categoria`) |
+| GET | `/api/v1/hoteles/:id` | Hotel con sus habitaciones |
+| GET | `/api/v1/reservas` | Lista reservas (filtros `estado`, `idHotel`, `limite`) |
+| GET | `/api/v1/reservas/estados` | Estados posibles de una reserva |
+| GET | `/api/v1/reservas/:id` | Detalle de una reserva |
+| POST | `/api/v1/reservas` | Crea reserva y pago pendiente en una transacción |
+| PUT | `/api/v1/reservas/:id` | Actualiza fechas y número de personas |
+| DELETE | `/api/v1/reservas/:id` | Cancela la reserva (borrado lógico) |
+
+## Estructura
+
+```
+src/
+  config/        variables de entorno y grupo de conexiones
+  routes/        definición de rutas
+  controllers/   traducción HTTP
+  services/      reglas de negocio y transacciones
+  repositories/  SQL
+  middlewares/   manejo central de errores
+  utils/         respuestas y errores de aplicación
+```
+
+Las dependencias solo apuntan hacia abajo: `routes` → `controllers` → `services` → `repositories`.
+
+## Ejemplo de uso
+
+```bash
+curl -X POST http://127.0.0.1:3000/api/v1/reservas ^
+  -H "Content-Type: application/json" ^
+  -d "{\"idUsuario\":4,\"idHabitacion\":6,\"fechaInicio\":\"2027-02-01\",\"fechaFin\":\"2027-02-04\",\"numPersonas\":2}"
+```
+
+Respuesta:
+
+```json
+{
+  "ok": true,
+  "datos": {
+    "id_reserva": 18,
+    "cliente": "Jorge Perez",
+    "hotel": "Hotel Vista Urbana",
+    "habitacion": "102",
+    "noches": 3,
+    "total": "390000.00",
+    "estado": "Pendiente"
+  }
+}
+```
+
+## Repositorio
+
+El enlace del repositorio se consigna en el archivo `ENLACE_REPOSITORIO.txt` que acompaña la
+entrega.

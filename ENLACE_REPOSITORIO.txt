@@ -1,0 +1,41 @@
+ENLACE DEL REPOSITORIO
+======================
+
+Evidencias: GA7-220501096-AA2-EV01 y GA7-220501096-AA5-EV04
+Aprendiz: Stiven Sepulveda Benavides - Ficha 3186606
+Programa: Analisis y Desarrollo de Software
+
+Repositorio remoto:
+https://github.com/StivenSepulveda/stayflow-api
+
+Rama principal: main
+
+Contenido publicado
+-------------------
+src/app.js                  Configuracion de Express y montaje de rutas
+src/server.js               Arranque del servidor HTTP
+src/config/                 Lectura de variables de entorno y pool de MySQL
+src/routes/                 Definicion de endpoints (capa de rutas)
+src/controllers/            Validacion de entrada y respuesta HTTP
+src/services/               Reglas de negocio (reservas, pagos, cancelacion)
+src/repositories/           Consultas SQL parametrizadas
+src/middlewares/            Manejo centralizado de errores
+src/utils/                  Respuestas, bitacora y utilidades
+sql/                        Scripts de estructura, datos y consultas de la base
+                            de datos stayflow
+
+El archivo .env no se publica porque contiene las credenciales de la base de
+datos. En su lugar se publica .env.example con los nombres de las variables.
+
+Instrucciones de ejecucion
+--------------------------
+1. Clonar el repositorio:
+   git clone https://github.com/StivenSepulveda/stayflow-api.git
+2. Instalar dependencias:
+   npm install
+3. Copiar .env.example como .env y ajustar los datos de conexion.
+4. Crear la base de datos con los scripts de la carpeta sql/.
+5. Iniciar el servidor:
+   npm start
+6. Probar los endpoints con la coleccion Postman incluida en la evidencia
+   GA7-220501096-AA5-EV04.
