@@ -54,8 +54,11 @@ SYFT.componentes = (function () {
 
     var acciones = crearElemento('div', 'barra-navegacion__acciones');
     var usuario = crearElemento('span', 'barra-navegacion__usuario');
-    usuario.appendChild(crearElemento('span', null, '👤'));
-    usuario.appendChild(crearElemento('strong', null, opciones.usuario));
+    var nombre = opciones.usuario || 'Invitado';
+    usuario.appendChild(
+      crearElemento('span', 'barra-navegacion__avatar', nombre.charAt(0).toUpperCase())
+    );
+    usuario.appendChild(crearElemento('strong', null, nombre));
     usuario.appendChild(crearElemento('span', null, '(' + opciones.rol + ')'));
 
     var salir = crearElemento('a', 'btn-contorno', 'Cerrar sesión');
