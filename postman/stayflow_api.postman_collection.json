@@ -1,0 +1,675 @@
+{
+  "info": {
+    "name": "STAYFLOW API · GA7-220501096-AA5-EV04",
+    "description": "Colección de pruebas de la API REST de STAYFLOW (SYFT Solutions). Cubre los nueve endpoints del proyecto: salud, hoteles y reservas, con casos válidos y casos de error. Cada petición incluye pruebas automáticas que verifican el código de estado, el cuerpo de la respuesta y las reglas de negocio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api/v1"
+    },
+    {
+      "key": "idReserva",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Salud del servicio",
+      "item": [
+        {
+          "name": "P01 · Estado del servicio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('El servicio está activo', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.ok).to.eql(true);",
+                  "  pm.expect(cuerpo.datos.estado).to.eql('activo');",
+                  "});",
+                  "",
+                  "pm.test('Informa la versión de MySQL', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.base.version).to.match(/^8\\./);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/salud",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "salud"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Hoteles",
+      "item": [
+        {
+          "name": "P02 · Listado de hoteles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve los tres hoteles activos', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos).to.be.an('array');",
+                  "  pm.expect(cuerpo.datos.length).to.eql(3);",
+                  "  pm.expect(cuerpo.meta.total).to.eql(3);",
+                  "});",
+                  "",
+                  "pm.test('Cada hotel tiene nombre y ciudad', function () {",
+                  "  pm.response.json().datos.forEach(function (hotel) {",
+                  "    pm.expect(hotel).to.have.property('nombre');",
+                  "    pm.expect(hotel).to.have.property('ciudad');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hoteles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hoteles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P03 · Hotel con sus habitaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('El hotel 2 es Vista Urbana', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.id_hotel).to.eql(2);",
+                  "  pm.expect(cuerpo.datos.nombre).to.eql('Hotel Vista Urbana');",
+                  "});",
+                  "",
+                  "pm.test('Incluye sus cuatro habitaciones', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.habitaciones).to.be.an('array');",
+                  "  pm.expect(cuerpo.datos.habitaciones.length).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hoteles/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hoteles",
+                "2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P04 · Hotel inexistente (error controlado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Explica el error sin exponer detalles internos', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.ok).to.eql(false);",
+                  "  pm.expect(cuerpo.error.codigo).to.eql(404);",
+                  "  pm.expect(cuerpo.error.mensaje).to.include('99');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hoteles/99",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hoteles",
+                "99"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Reservas: consultas",
+      "item": [
+        {
+          "name": "P05 · Últimas reservas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Respeta el límite solicitado', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.length).to.be.at.most(3);",
+                  "  pm.expect(cuerpo.meta.total).to.be.at.most(3);",
+                  "});",
+                  "",
+                  "pm.test('Ordena de la fecha más reciente a la más antigua', function () {",
+                  "  var datos = pm.response.json().datos;",
+                  "  for (var i = 1; i < datos.length; i += 1) {",
+                  "    pm.expect(datos[i - 1].fecha_inicio >= datos[i].fecha_inicio).to.eql(true);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas?limite=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "P06 · Detalle de la reserva 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve la reserva solicitada', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.id_reserva).to.eql(1);",
+                  "  pm.expect(cuerpo.datos.noches).to.be.above(0);",
+                  "  pm.expect(cuerpo.datos.total).to.match(/^\\d+\\.\\d{2}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P07 · Estados de reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Devuelve los cuatro estados', function () {",
+                  "  var estados = pm.response.json().datos;",
+                  "  pm.expect(estados).to.be.an('array').with.lengthOf(4);",
+                  "  pm.expect(estados).to.include('Pendiente');",
+                  "  pm.expect(estados).to.include('Cancelada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/estados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "estados"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Reservas: escritura",
+      "item": [
+        {
+          "name": "P08 · Crear reserva válida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Calcula el total con las noches', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.noches).to.eql(3);",
+                  "  pm.expect(cuerpo.datos.total).to.eql('390000.00');",
+                  "  pm.expect(cuerpo.datos.estado).to.eql('Pendiente');",
+                  "});",
+                  "",
+                  "pm.test('Guarda el identificador para las pruebas siguientes', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.id_reserva).to.be.a('number');",
+                  "  pm.collectionVariables.set('idReserva', cuerpo.datos.id_reserva);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": 4,\n  \"idHabitacion\": 6,\n  \"fechaInicio\": \"2027-02-01\",\n  \"fechaFin\": \"2027-02-04\",\n  \"numPersonas\": 2,\n  \"idMetodoPago\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P09 · Fechas invertidas (validación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Explica que la salida debe ser posterior', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.error.mensaje).to.include('posterior');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": 4,\n  \"idHabitacion\": 6,\n  \"fechaInicio\": \"2027-03-10\",\n  \"fechaFin\": \"2027-03-08\",\n  \"numPersonas\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P10 · Fechas ocupadas (conflicto)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test('Indica que la habitación está reservada', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.error.codigo).to.eql(409);",
+                  "  pm.expect(cuerpo.error.mensaje).to.include('reservada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idUsuario\": 4,\n  \"idHabitacion\": 6,\n  \"fechaInicio\": \"2027-02-02\",\n  \"fechaFin\": \"2027-02-05\",\n  \"numPersonas\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P11 · Actualizar fechas y personas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Recalcula noches y total', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.id_reserva).to.eql(pm.collectionVariables.get('idReserva'));",
+                  "  pm.expect(cuerpo.datos.noches).to.eql(4);",
+                  "  pm.expect(cuerpo.datos.total).to.eql('520000.00');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2027-02-02\",\n  \"fechaFin\": \"2027-02-06\",\n  \"numPersonas\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "{{idReserva}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P12 · Más personas que la capacidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Informa la capacidad de la habitación', function () {",
+                  "  var mensaje = pm.response.json().error.mensaje;",
+                  "  pm.expect(mensaje.includes('admite') || mensaje.includes('capacidad')).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaInicio\": \"2027-02-02\",\n  \"fechaFin\": \"2027-02-06\",\n  \"numPersonas\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "{{idReserva}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "P13 · Cancelar reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Aplica borrado lógico', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.datos.estado).to.eql('Cancelada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas",
+                "{{idReserva}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Filtros y errores de ruta",
+      "item": [
+        {
+          "name": "P14 · Reservas canceladas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Todas las reservas están canceladas', function () {",
+                  "  var datos = pm.response.json().datos;",
+                  "  pm.expect(datos.length).to.be.at.least(1);",
+                  "  datos.forEach(function (reserva) {",
+                  "    pm.expect(reserva.estado).to.eql('Cancelada');",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('Incluye la reserva cancelada en esta ejecución', function () {",
+                  "  var datos = pm.response.json().datos;",
+                  "  var ids = datos.map(function (reserva) { return reserva.id_reserva; });",
+                  "  pm.expect(ids).to.include(pm.collectionVariables.get('idReserva'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas?estado=Cancelada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "Cancelada"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "P15 · Ruta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('El mensaje identifica el método y la ruta', function () {",
+                  "  var cuerpo = pm.response.json();",
+                  "  pm.expect(cuerpo.error.mensaje).to.include('GET');",
+                  "  pm.expect(cuerpo.error.mensaje).to.include('ruta-inexistente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ruta-inexistente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ruta-inexistente"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

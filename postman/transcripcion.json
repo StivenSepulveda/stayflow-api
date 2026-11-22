@@ -1,0 +1,456 @@
+[
+  {
+    "codigo": "P01",
+    "nombre": "Estado del servicio",
+    "metodo": "GET",
+    "ruta": "/api/v1/salud",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 136,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "estado": "activo",
+        "base": {
+          "version": "8.0.40",
+          "base": "stayflow"
+        }
+      }
+    }
+  },
+  {
+    "codigo": "P02",
+    "nombre": "Listado de hoteles",
+    "metodo": "GET",
+    "ruta": "/api/v1/hoteles",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 3,
+    "respuesta": {
+      "ok": true,
+      "datos": [
+        {
+          "id_hotel": 3,
+          "nombre": "Hotel Costa Azul",
+          "direccion": "Bocagrande Cra 1 # 5-20",
+          "ciudad": "Cartagena",
+          "categoria": 5,
+          "telefono": "6056554321",
+          "email": "info@costaazul.com",
+          "descripcion": "Hotel boutique frente al mar con spa, piscina y servicio de playa.",
+          "estado": 1
+        },
+        {
+          "id_hotel": 1,
+          "nombre": "Hotel Plaza Central",
+          "direccion": "Calle 45 # 32-10",
+          "ciudad": "Barranquilla",
+          "categoria": 4,
+          "telefono": "6053456789",
+          "email": "contacto@plazacentral.com",
+          "descripcion": "Hotel moderno a 500 metros del centro historico, con restaurante y gimnasio.",
+          "estado": 1
+        },
+        {
+          "id_hotel": 2,
+          "nombre": "Hotel Vista Urbana",
+          "direccion": "Carrera 53 # 79-20",
+          "ciudad": "Barranquilla",
+          "categoria": 3,
+          "telefono": "6053456790",
+          "email": "reservas@vistaurbana.com",
+          "descripcion": "Hotel ejecutivo con salas de reunion y parqueadero propio.",
+          "estado": 1
+        }
+      ],
+      "meta": {
+        "total": 3
+      }
+    }
+  },
+  {
+    "codigo": "P03",
+    "nombre": "Hotel con sus habitaciones",
+    "metodo": "GET",
+    "ruta": "/api/v1/hoteles/2",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 3,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "id_hotel": 2,
+        "nombre": "Hotel Vista Urbana",
+        "direccion": "Carrera 53 # 79-20",
+        "ciudad": "Barranquilla",
+        "categoria": 3,
+        "telefono": "6053456790",
+        "email": "reservas@vistaurbana.com",
+        "descripcion": "Hotel ejecutivo con salas de reunion y parqueadero propio.",
+        "estado": 1,
+        "habitaciones": [
+          {
+            "id_habitacion": 5,
+            "numero": "101",
+            "piso": 1,
+            "capacidad": 1,
+            "precio_noche": "95000.00",
+            "tipo": "Individual",
+            "estado": "Disponible"
+          },
+          {
+            "id_habitacion": 6,
+            "numero": "102",
+            "piso": 1,
+            "capacidad": 2,
+            "precio_noche": "130000.00",
+            "tipo": "Doble",
+            "estado": "Disponible"
+          },
+          {
+            "id_habitacion": 7,
+            "numero": "201",
+            "piso": 2,
+            "capacidad": 2,
+            "precio_noche": "140000.00",
+            "tipo": "Doble",
+            "estado": "Disponible"
+          },
+          {
+            "id_habitacion": 8,
+            "numero": "202",
+            "piso": 2,
+            "capacidad": 4,
+            "precio_noche": "210000.00",
+            "tipo": "Familiar",
+            "estado": "Mantenimiento"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "codigo": "P04",
+    "nombre": "Hotel inexistente (error controlado)",
+    "metodo": "GET",
+    "ruta": "/api/v1/hoteles/99",
+    "cuerpo": null,
+    "estado": 404,
+    "tiempo_ms": 2,
+    "respuesta": {
+      "ok": false,
+      "error": {
+        "codigo": 404,
+        "mensaje": "No existe el hotel 99."
+      }
+    }
+  },
+  {
+    "codigo": "P05",
+    "nombre": "Ultimas reservas",
+    "metodo": "GET",
+    "ruta": "/api/v1/reservas?limite=3",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 3,
+    "respuesta": {
+      "ok": true,
+      "datos": [
+        {
+          "id_reserva": 10,
+          "cliente": "Carlos Ramirez",
+          "email": "carlos.ramirez@correo.com",
+          "hotel": "Hotel Plaza Central",
+          "habitacion": "301",
+          "fecha_inicio": "2026-12-28",
+          "fecha_fin": "2026-12-31",
+          "noches": 3,
+          "num_personas": 3,
+          "total": "960000.00",
+          "estado": "Pendiente"
+        },
+        {
+          "id_reserva": 5,
+          "cliente": "Laura Martinez",
+          "email": "laura.martinez@correo.com",
+          "hotel": "Hotel Costa Azul",
+          "habitacion": "201",
+          "fecha_inicio": "2026-12-20",
+          "fecha_fin": "2026-12-24",
+          "noches": 4,
+          "num_personas": 4,
+          "total": "1360000.00",
+          "estado": "Pendiente"
+        },
+        {
+          "id_reserva": 7,
+          "cliente": "Andrea Gomez",
+          "email": "andrea.gomez@correo.com",
+          "hotel": "Hotel Vista Urbana",
+          "habitacion": "102",
+          "fecha_inicio": "2026-12-15",
+          "fecha_fin": "2026-12-18",
+          "noches": 3,
+          "num_personas": 2,
+          "total": "444000.00",
+          "estado": "Confirmada"
+        }
+      ],
+      "meta": {
+        "total": 3
+      }
+    }
+  },
+  {
+    "codigo": "P06",
+    "nombre": "Detalle de la reserva 1",
+    "metodo": "GET",
+    "ruta": "/api/v1/reservas/1",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 2,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "id_reserva": 1,
+        "cliente": "Laura Martinez",
+        "email": "laura.martinez@correo.com",
+        "hotel": "Hotel Plaza Central",
+        "habitacion": "101",
+        "fecha_inicio": "2026-11-20",
+        "fecha_fin": "2026-11-23",
+        "noches": 3,
+        "num_personas": 2,
+        "total": "640000.00",
+        "estado": "Confirmada"
+      }
+    }
+  },
+  {
+    "codigo": "P07",
+    "nombre": "Estados disponibles",
+    "metodo": "GET",
+    "ruta": "/api/v1/reservas/estados",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 1,
+    "respuesta": {
+      "ok": true,
+      "datos": [
+        "Pendiente",
+        "Confirmada",
+        "Cancelada",
+        "Finalizada"
+      ]
+    }
+  },
+  {
+    "codigo": "P08",
+    "nombre": "Crear reserva (valida)",
+    "metodo": "POST",
+    "ruta": "/api/v1/reservas",
+    "cuerpo": {
+      "idUsuario": 4,
+      "idHabitacion": 6,
+      "fechaInicio": "2027-02-01",
+      "fechaFin": "2027-02-04",
+      "numPersonas": 2,
+      "idMetodoPago": 2
+    },
+    "estado": 201,
+    "tiempo_ms": 23,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "id_reserva": 13,
+        "cliente": "Jorge Perez",
+        "email": "jorge.perez@correo.com",
+        "hotel": "Hotel Vista Urbana",
+        "habitacion": "102",
+        "fecha_inicio": "2027-02-01",
+        "fecha_fin": "2027-02-04",
+        "noches": 3,
+        "num_personas": 2,
+        "total": "390000.00",
+        "estado": "Pendiente"
+      }
+    }
+  },
+  {
+    "codigo": "P09",
+    "nombre": "Crear reserva con fechas invertidas",
+    "metodo": "POST",
+    "ruta": "/api/v1/reservas",
+    "cuerpo": {
+      "idUsuario": 4,
+      "idHabitacion": 6,
+      "fechaInicio": "2027-03-10",
+      "fechaFin": "2027-03-08",
+      "numPersonas": 2
+    },
+    "estado": 400,
+    "tiempo_ms": 1,
+    "respuesta": {
+      "ok": false,
+      "error": {
+        "codigo": 400,
+        "mensaje": "La fecha de salida debe ser posterior a la de entrada."
+      }
+    }
+  },
+  {
+    "codigo": "P10",
+    "nombre": "Crear reserva sobre fechas ocupadas",
+    "metodo": "POST",
+    "ruta": "/api/v1/reservas",
+    "cuerpo": {
+      "idUsuario": 4,
+      "idHabitacion": 6,
+      "fechaInicio": "2027-02-02",
+      "fechaFin": "2027-02-05",
+      "numPersonas": 2
+    },
+    "estado": 409,
+    "tiempo_ms": 2,
+    "respuesta": {
+      "ok": false,
+      "error": {
+        "codigo": 409,
+        "mensaje": "La habitacion ya esta reservada en ese rango de fechas."
+      }
+    }
+  },
+  {
+    "codigo": "P11",
+    "nombre": "Actualizar fechas y personas",
+    "metodo": "PUT",
+    "ruta": "/api/v1/reservas/13",
+    "cuerpo": {
+      "fechaInicio": "2027-02-02",
+      "fechaFin": "2027-02-06",
+      "numPersonas": 2
+    },
+    "estado": 200,
+    "tiempo_ms": 6,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "id_reserva": 13,
+        "cliente": "Jorge Perez",
+        "email": "jorge.perez@correo.com",
+        "hotel": "Hotel Vista Urbana",
+        "habitacion": "102",
+        "fecha_inicio": "2027-02-02",
+        "fecha_fin": "2027-02-06",
+        "noches": 4,
+        "num_personas": 2,
+        "total": "520000.00",
+        "estado": "Pendiente"
+      }
+    }
+  },
+  {
+    "codigo": "P12",
+    "nombre": "Actualizar con mas personas que la capacidad",
+    "metodo": "PUT",
+    "ruta": "/api/v1/reservas/13",
+    "cuerpo": {
+      "fechaInicio": "2027-02-02",
+      "fechaFin": "2027-02-06",
+      "numPersonas": 3
+    },
+    "estado": 400,
+    "tiempo_ms": 3,
+    "respuesta": {
+      "ok": false,
+      "error": {
+        "codigo": 400,
+        "mensaje": "La habitacion admite entre 1 y 2 personas."
+      }
+    }
+  },
+  {
+    "codigo": "P13",
+    "nombre": "Cancelar la reserva creada",
+    "metodo": "DELETE",
+    "ruta": "/api/v1/reservas/13",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 4,
+    "respuesta": {
+      "ok": true,
+      "datos": {
+        "id_reserva": 13,
+        "cliente": "Jorge Perez",
+        "email": "jorge.perez@correo.com",
+        "hotel": "Hotel Vista Urbana",
+        "habitacion": "102",
+        "fecha_inicio": "2027-02-02",
+        "fecha_fin": "2027-02-06",
+        "noches": 4,
+        "num_personas": 2,
+        "total": "520000.00",
+        "estado": "Cancelada"
+      }
+    }
+  },
+  {
+    "codigo": "P14",
+    "nombre": "Reservas canceladas",
+    "metodo": "GET",
+    "ruta": "/api/v1/reservas?estado=Cancelada",
+    "cuerpo": null,
+    "estado": 200,
+    "tiempo_ms": 2,
+    "respuesta": {
+      "ok": true,
+      "datos": [
+        {
+          "id_reserva": 13,
+          "cliente": "Jorge Perez",
+          "email": "jorge.perez@correo.com",
+          "hotel": "Hotel Vista Urbana",
+          "habitacion": "102",
+          "fecha_inicio": "2027-02-02",
+          "fecha_fin": "2027-02-06",
+          "noches": 4,
+          "num_personas": 2,
+          "total": "520000.00",
+          "estado": "Cancelada"
+        },
+        {
+          "id_reserva": 8,
+          "cliente": "Jorge Perez",
+          "email": "jorge.perez@correo.com",
+          "hotel": "Hotel Plaza Central",
+          "habitacion": "102",
+          "fecha_inicio": "2026-11-22",
+          "fecha_fin": "2026-11-24",
+          "noches": 2,
+          "num_personas": 2,
+          "total": "300000.00",
+          "estado": "Cancelada"
+        }
+      ],
+      "meta": {
+        "total": 2
+      }
+    }
+  },
+  {
+    "codigo": "P15",
+    "nombre": "Ruta inexistente",
+    "metodo": "GET",
+    "ruta": "/api/v1/ruta-inexistente",
+    "cuerpo": null,
+    "estado": 404,
+    "tiempo_ms": 2,
+    "respuesta": {
+      "ok": false,
+      "error": {
+        "codigo": 404,
+        "mensaje": "La ruta GET /api/v1/ruta-inexistente no existe."
+      }
+    }
+  }
+]

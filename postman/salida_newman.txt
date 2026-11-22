@@ -1,0 +1,109 @@
+newman
+
+STAYFLOW API · GA7-220501096-AA5-EV04
+
+□ 01 · Salud del servicio
+└ P01 · Estado del servicio
+  GET http://127.0.0.1:3000/api/v1/salud [200 OK, 352B, 26ms]
+  √  Responde 200 OK
+  √  El servicio está activo
+  √  Informa la versión de MySQL
+
+□ 02 · Hoteles
+└ P02 · Listado de hoteles
+  GET http://127.0.0.1:3000/api/v1/hoteles [200 OK, 1.11kB, 7ms]
+  √  Responde 200 OK
+  √  Devuelve los tres hoteles activos
+  √  Cada hotel tiene nombre y ciudad
+
+└ P03 · Hotel con sus habitaciones
+  GET http://127.0.0.1:3000/api/v1/hoteles/2 [200 OK, 1.06kB, 6ms]
+  √  Responde 200 OK
+  √  El hotel 2 es Vista Urbana
+  √  Incluye sus cuatro habitaciones
+
+└ P04 · Hotel inexistente (error controlado)
+  GET http://127.0.0.1:3000/api/v1/hoteles/99 [404 Not Found, 344B, 4ms]
+  √  Responde 404 Not Found
+  √  Explica el error sin exponer detalles internos
+
+□ 03 · Reservas: consultas
+└ P05 · Últimas reservas
+  GET http://127.0.0.1:3000/api/v1/reservas?limite=3 [200 OK, 1.06kB, 7ms]
+  √  Responde 200 OK
+  √  Respeta el límite solicitado
+  √  Ordena de la fecha más reciente a la más antigua
+
+└ P06 · Detalle de la reserva 1
+  GET http://127.0.0.1:3000/api/v1/reservas/1 [200 OK, 540B, 4ms]
+  √  Responde 200 OK
+  √  Devuelve la reserva solicitada
+
+└ P07 · Estados de reserva
+  GET http://127.0.0.1:3000/api/v1/reservas/estados [200 OK, 338B, 3ms]
+  √  Responde 200 OK
+  √  Devuelve los cuatro estados
+
+□ 04 · Reservas: escritura
+└ P08 · Crear reserva válida
+  POST http://127.0.0.1:3000/api/v1/reservas [201 Created, 538B, 122ms]
+  √  Responde 201 Created
+  √  Calcula el total con las noches
+  √  Guarda el identificador para las pruebas siguientes
+
+└ P09 · Fechas invertidas (validación)
+  POST http://127.0.0.1:3000/api/v1/reservas [400 Bad Request, 379B, 4ms]
+  √  Responde 400 Bad Request
+  √  Explica que la salida debe ser posterior
+
+└ P10 · Fechas ocupadas (conflicto)
+  POST http://127.0.0.1:3000/api/v1/reservas [409 Conflict, 377B, 5ms]
+  √  Responde 409 Conflict
+  √  Indica que la habitación está reservada
+
+└ P11 · Actualizar fechas y personas
+  PUT http://127.0.0.1:3000/api/v1/reservas/13 [200 OK, 533B, 7ms]
+  √  Responde 200 OK
+  √  Recalcula noches y total
+
+└ P12 · Más personas que la capacidad
+  PUT http://127.0.0.1:3000/api/v1/reservas/13 [400 Bad Request, 366B, 3ms]
+  √  Responde 400 Bad Request
+  √  Informa la capacidad de la habitación
+
+└ P13 · Cancelar reserva
+  DELETE http://127.0.0.1:3000/api/v1/reservas/13 [200 OK, 533B, 5ms]
+  √  Responde 200 OK
+  √  Aplica borrado lógico
+
+□ 05 · Filtros y errores de ruta
+└ P14 · Reservas canceladas
+  GET http://127.0.0.1:3000/api/v1/reservas?estado=Cancelada [200 OK, 799B, 2ms]
+  √  Responde 200 OK
+  √  Todas las reservas están canceladas
+  √  Incluye la reserva cancelada en esta ejecución
+
+└ P15 · Ruta inexistente
+  GET http://127.0.0.1:3000/api/v1/ruta-inexistente [404 Not Found, 369B, 1ms]
+  √  Responde 404 Not Found
+  √  El mensaje identifica el método y la ruta
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                15 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                15 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 0 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                36 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 1469ms                                     │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 4.64kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 13ms [min: 1ms, max: 122ms, s.d.: 29ms] │
+└────────────────────────────────────────────────────────────────┘

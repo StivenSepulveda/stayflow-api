@@ -1,0 +1,318 @@
+﻿=======================================================================
+ STAYFLOW - API REST
+ Documento de endpoints
+ Evidencia GA7-220501096-AA5-EV04 - Testing de la API con Postman
+ Autor: Stiven Sepulveda Benavides - Ficha 3186606
+ Proyecto: SYFT Solutions - STAYFLOW (reservas hoteleras)
+ Fecha: Noviembre de 2026
+=======================================================================
+
+1. INFORMACION GENERAL
+-----------------------------------------------------------------------
+URL base : http://127.0.0.1:3000/api/v1
+Formato       : JSON (UTF-8)
+Autenticacion : no requiere token en esta version
+CORS          : habilitado para el front-end del proyecto
+Version       : 1
+Servidor      : Node.js 22 + Express 4
+Base de datos : MySQL 8.0 (base stayflow)
+
+ Todas las respuestas usan el mismo sobre (envelope):
+
+   Exito:
+   {
+     "ok": true,
+     "datos": <objeto | arreglo>,
+     "meta": { "total": <numero> }        (solo en listados)
+   }
+
+   Error:
+   {
+     "ok": false,
+     "error": {
+       "codigo": <codigo HTTP>,
+       "mensaje": "<mensaje en espanol>",
+       "detalles": <objeto opcional>
+     }
+   }
+
+ Codigos usados: 200 OK, 201 Created, 400 Bad Request, 404 Not Found,
+ 409 Conflict y 500 Internal Server Error.
+
+2. RESUMEN DE ENDPOINTS
+-----------------------------------------------------------------------
+ #   Metodo  Ruta                      Descripcion
+--- ------- ------------------------- ---------------------------------
+ 1   GET     /salud                    Estado del servicio y de MySQL
+ 2   GET     /hoteles                  Listado de hoteles activos
+ 3   GET     /hoteles/:id              Hotel con sus habitaciones
+ 4   GET     /reservas                 Listado de reservas con filtros
+ 5   GET     /reservas/estados         Estados permitidos de una reserva
+ 6   GET     /reservas/:id             Detalle de una reserva
+ 7   POST    /reservas                 Crear una reserva
+ 8   PUT     /reservas/:id             Actualizar fechas y personas
+ 9   DELETE  /reservas/:id             Cancelar (borrado logico)
+
+3. DETALLE DE CADA ENDPOINT
+-----------------------------------------------------------------------
+
+3.1. GET /salud
+ Proposito : comprobar que la API responde y que la base de datos esta
+             disponible. Se usa como verificacion inicial del servicio.
+ Parametros: ninguno.
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": {
+       "estado": "activo",
+       "base": { "version": "8.0.40", "base": "stayflow" }
+     }
+   }
+ Errores    : 500 si la base no responde.
+ Ejemplo    : curl http://127.0.0.1:3000/api/v1/salud
+
+3.2. GET /hoteles
+ Proposito : devolver los hoteles activos con sus datos principales.
+ Parametros (opcionales):
+   ciudad     texto   filtra por ciudad
+   categoria  entero  filtra por categoria (1 a 5)
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": [
+       {
+         "id_hotel": 3,
+         "nombre": "Hotel Costa Azul",
+         "direccion": "Bocagrande Cra 1 # 5-20",
+         "ciudad": "Cartagena",
+         "categoria": 5,
+         "telefono": "6056554321",
+         "email": "info@costaazul.com",
+         "descripcion": "Hotel boutique frente al mar...",
+         "estado": 1
+       }
+     ],
+     "meta": { "total": 3 }
+   }
+ Errores    : 500 si falla la consulta.
+ Ejemplo    : curl http://127.0.0.1:3000/api/v1/hoteles
+
+3.3. GET /hoteles/:id
+ Proposito : devolver un hotel y el listado de sus habitaciones.
+ Parametros de ruta:
+   id  entero  identificador del hotel (obligatorio)
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": {
+       "id_hotel": 2,
+       "nombre": "Hotel Vista Urbana",
+       "...": "datos del hotel",
+       "habitaciones": [
+         { "id_habitacion": 6, "numero": "102", "capacidad": 2,
+           "precio_noche": "130000.00", "estado": "Disponible" }
+       ]
+     }
+   }
+ Errores    : 404 "No existe el hotel <id>."
+ Ejemplo    : curl http://127.0.0.1:3000/api/v1/hoteles/2
+
+3.4. GET /reservas
+ Proposito : listar reservas ordenadas por fecha de inicio descendente.
+ Parametros de consulta (todos opcionales):
+   estado   texto   Pendiente | Confirmada | Cancelada | Finalizada
+   idHotel  entero  filtra por hotel
+   limite   entero  cantidad maxima de registros (por defecto 50)
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": [
+       {
+         "id_reserva": 18,
+         "cliente": "Jorge Perez",
+         "hotel": "Hotel Vista Urbana",
+         "habitacion": "102",
+         "fecha_inicio": "2027-02-02",
+         "fecha_fin": "2027-02-06",
+         "noches": 4,
+         "total": "520000.00",
+         "estado": "Cancelada"
+       }
+     ],
+     "meta": { "total": 18 }
+   }
+ Errores    : 500 si falla la consulta.
+ Ejemplos   : curl "http://127.0.0.1:3000/api/v1/reservas?limite=3"
+              curl "http://127.0.0.1:3000/api/v1/reservas?estado=Cancelada"
+              curl "http://127.0.0.1:3000/api/v1/reservas?idHotel=2&limite=10"
+
+3.5. GET /reservas/estados
+ Proposito : entregar la lista de estados validos para el front-end.
+ Parametros: ninguno.
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": ["Pendiente", "Confirmada", "Cancelada", "Finalizada"]
+   }
+ Ejemplo    : curl http://127.0.0.1:3000/api/v1/reservas/estados
+
+3.6. GET /reservas/:id
+ Proposito : devolver el detalle completo de una reserva.
+ Parametros de ruta:
+   id  entero  identificador de la reserva (obligatorio)
+ Respuesta 200:
+   {
+     "ok": true,
+     "datos": {
+       "id_reserva": 1,
+       "cliente": "Jorge Perez",
+       "email": "jorge.perez@correo.com",
+       "hotel": "Hotel Vista Urbana",
+       "habitacion": "102",
+       "fecha_inicio": "2026-12-01",
+       "fecha_fin": "2026-12-06",
+       "noches": 5,
+       "num_personas": 2,
+       "total": "750000.00",
+       "estado": "Pendiente"
+     }
+   }
+ Errores    : 404 "No existe la reserva <id>."
+ Ejemplo    : curl http://127.0.0.1:3000/api/v1/reservas/1
+
+3.7. POST /reservas
+ Proposito : crear una reserva y su pago pendiente en una transaccion.
+ Cuerpo (JSON):
+   {
+     "idUsuario":    4,            obligatorio
+     "idHabitacion": 6,            obligatorio
+     "fechaInicio":  "2027-02-01", obligatorio, formato AAAA-MM-DD
+     "fechaFin":     "2027-02-04", obligatorio, formato AAAA-MM-DD
+     "numPersonas":  2,            opcional (por defecto 1)
+     "idMetodoPago": 2             opcional (por defecto 1)
+   }
+ Reglas de negocio:
+   - fechaFin debe ser posterior a fechaInicio.
+   - numPersonas debe estar entre 1 y la capacidad de la habitacion.
+   - la habitacion no debe estar ocupada en ese rango.
+   - noches = fechaFin - fechaInicio; total = noches * precio_noche.
+ Respuesta 201:
+   {
+     "ok": true,
+     "datos": {
+       "id_reserva": 13,
+       "cliente": "Jorge Perez",
+       "hotel": "Hotel Vista Urbana",
+       "habitacion": "102",
+       "fecha_inicio": "2027-02-01",
+       "fecha_fin": "2027-02-04",
+       "noches": 3,
+       "num_personas": 2,
+       "total": "390000.00",
+       "estado": "Pendiente"
+     }
+   }
+ Errores:
+   400 "Faltan campos obligatorios." (detalles.faltantes)
+   400 "Las fechas deben tener el formato AAAA-MM-DD."
+   400 "La fecha de salida debe ser posterior a la de entrada."
+   400 "La habitacion admite entre 1 y 2 personas."
+   404 "No existe la habitacion <id>."
+   409 "La habitacion ya esta reservada en ese rango de fechas."
+ Ejemplo    : curl -X POST http://127.0.0.1:3000/api/v1/reservas \
+                -H "Content-Type: application/json" \
+                -d '{"idUsuario":4,"idHabitacion":6,
+                     "fechaInicio":"2027-02-01","fechaFin":"2027-02-04",
+                     "numPersonas":2,"idMetodoPago":2}'
+
+3.8. PUT /reservas/:id
+ Proposito : actualizar las fechas y el numero de personas de una reserva
+             que no este cancelada ni finalizada. Recalcula noches y total.
+ Parametros de ruta:
+   id  entero  identificador de la reserva (obligatorio)
+ Cuerpo (JSON):
+   {
+     "fechaInicio": "2027-02-02",   opcional
+     "fechaFin":    "2027-02-06",   opcional
+     "numPersonas": 2               opcional
+   }
+ Respuesta 200: la reserva actualizada con noches y total recalculados.
+ Errores:
+   400 validaciones de fechas, capacidad o disponibilidad.
+   404 "No existe la reserva <id>."
+   409 "No se puede modificar una reserva cerrada."
+ Ejemplo    : curl -X PUT http://127.0.0.1:3000/api/v1/reservas/13 \
+                -H "Content-Type: application/json" \
+                -d '{"fechaInicio":"2027-02-02","fechaFin":"2027-02-06",
+                     "numPersonas":2}'
+
+3.9. DELETE /reservas/:id
+ Proposito : cancelar una reserva sin borrar el registro (borrado logico).
+             Conserva el historial y el pago asociado.
+ Parametros de ruta:
+   id  entero  identificador de la reserva (obligatorio)
+ Respuesta 200: la reserva con estado "Cancelada".
+ Errores:
+   404 "No existe la reserva <id>."
+   409 "La reserva ya estaba cancelada."
+ Ejemplo    : curl -X DELETE http://127.0.0.1:3000/api/v1/reservas/13
+
+4. PRUEBAS AUTOMATIZADAS
+-----------------------------------------------------------------------
+ La coleccion Postman del proyecto contiene 15 peticiones y 36 pruebas
+ (assertions) agrupadas en cinco carpetas:
+
+   01 Salud del servicio      P01
+   02 Hoteles                 P02 - P04
+   03 Reservas: consultas     P05 - P07
+   04 Reservas: escritura     P08 - P13
+   05 Filtros y errores       P14 - P15
+
+ Variables de la coleccion:
+   baseUrl     http://127.0.0.1:3000/api/v1
+   idReserva   se llena automaticamente al ejecutar P08
+
+ Ejecucion desde Postman:
+   1. Importar stayflow_api.postman_collection.json
+   2. Importar stayflow_local.postman_environment.json
+   3. Seleccionar el entorno "STAYFLOW - local"
+   4. Abrir la coleccion y pulsar Run
+   5. Verificar 15/15 peticiones y 36/36 pruebas aprobadas
+
+ Ejecucion desde la linea de comandos (Newman):
+   npx newman run postman/stayflow_api.postman_collection.json \
+     -e postman/stayflow_local.postman_environment.json
+
+ Resultado de la ultima ejecucion:
+   peticiones 15 | pruebas 36 | fallidas 0 | duracion 1469 ms
+
+5. ESTRUCTURA DE LA BASE DE DATOS UTILIZADA
+-----------------------------------------------------------------------
+ Tablas principales:
+   hotel, habitaciones, tipo_habitacion, estado_habitacion,
+   usuarios, rol, tipo_documento,
+   reservas, estado_reserva, reserva_servicio, servicio_extra,
+   pagos, metodo_pago, estado_pago, facturas, resenas,
+   check_in, check_out
+ Vista:
+   vw_reservas_detalle (une reserva, cliente, hotel y habitacion)
+
+ Scripts:
+   sql/01_estructura.sql           estructura y restricciones
+   sql/02_datos_maestros.sql       catalogos y hoteles
+   sql/03_datos_transaccionales.sql datos de prueba
+   sql/04_consultas.sql            consultas del proyecto
+   sql/05_pruebas_restricciones.sql pruebas de integridad
+
+6. REPOSITORIO
+-----------------------------------------------------------------------
+ https://github.com/StivenSepulveda/stayflow-api
+
+ El repositorio contiene la API en la raiz, el front-end en web/, los
+ scripts de la base en sql/ y la coleccion de Postman en postman/.
+
+=======================================================================
+ Stiven Sepulveda Benavides - Ficha 3186606
+ Centro para el desarrollo agroecologico y agroindustrial
+ Regional Atlantico - Noviembre de 2026
+=======================================================================

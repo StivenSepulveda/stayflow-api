@@ -111,6 +111,42 @@ Respuesta:
 }
 ```
 
+## Pruebas de la API
+
+La carpeta `postman/` reúne la colección con la que se validó la API para la evidencia
+GA7-220501096-AA5-EV04: quince peticiones agrupadas en cinco carpetas y treinta y seis
+pruebas automáticas.
+
+```
+postman/
+  stayflow_api.postman_collection.json     colección (5 carpetas, 15 peticiones)
+  stayflow_local.postman_environment.json  entorno con la URL base
+  ENDPOINT.txt                             documentación de los nueve servicios
+  transcripcion.json                       respuestas reales de la ejecución
+  salida_newman.txt                        resultado en consola
+  reporte_newman.html                      reporte visual de la ejecución
+```
+
+Las peticiones se ejecutan en orden porque la reserva creada en `P08` se usa después en
+`P11`, `P12` y `P13`; el identificador viaja en la variable `idReserva` de la colección.
+
+### Con Postman
+
+1. Importar la colección y el entorno de la carpeta `postman/`.
+2. Seleccionar el entorno **STAYFLOW - local**.
+3. Abrir la colección, pulsar **Run** y ejecutar las quince peticiones.
+
+### Con Newman
+
+```bash
+npx newman run postman/stayflow_api.postman_collection.json ^
+  -e postman/stayflow_local.postman_environment.json
+```
+
+La última ejecución terminó con 15 de 15 peticiones y 36 de 36 pruebas aprobadas, sin
+fallos, en 1.469 ms. El detalle de cada caso, con la petición, la respuesta y los
+pantallazos, está en el informe `GA7-220501096-AA5-EV04.pdf`.
+
 ## Repositorio
 
 El enlace del repositorio se consigna en el archivo `ENLACE_REPOSITORIO.txt` que acompaña la
