@@ -235,6 +235,10 @@ SYFT.auth = (function () {
     if (instancia) {
       instancia.hide();
     }
+    if (sesion.rol === 'admin') {
+      window.location.href = prefijo + 'admin/admin.html';
+      return;
+    }
     if (siguiente) {
       siguiente(sesion);
     } else {
