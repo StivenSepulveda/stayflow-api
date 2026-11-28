@@ -44,6 +44,10 @@
   box-shadow: var(--sombra-alta);
 }
 
+.tarjeta-hotel--enlazada {
+  cursor: pointer;
+}
+
 .tarjeta-hotel__imagen {
   width: 100%;
   height: 100%;

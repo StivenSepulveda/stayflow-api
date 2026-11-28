@@ -184,6 +184,17 @@ SYFT.componentes = (function () {
     tarjeta.appendChild(imagen);
     tarjeta.appendChild(cuerpo);
     tarjeta.appendChild(acciones);
+
+    if (opciones.onSeleccionar) {
+      tarjeta.classList.add('tarjeta-hotel--enlazada');
+      tarjeta.addEventListener('click', function (evento) {
+        if (evento.target.closest('button')) {
+          return;
+        }
+        opciones.onSeleccionar(hotel);
+      });
+    }
+
     return tarjeta;
   }
 
