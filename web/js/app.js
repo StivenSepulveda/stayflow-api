@@ -9,11 +9,14 @@ SYFT.sesion = (function () {
   'use strict';
 
   var CLAVE = 'stayflow.sesion';
+  var VERSION = 2;
   var USUARIO_CLIENTE = 7;
   var USUARIO_ADMIN = 6;
 
   /**
    * Lee la sesion guardada en el navegador.
+   * Descarta las sesiones de versiones anteriores para que no queden
+   * usuarios viejos (por ejemplo, el administrador de la maqueta).
    * @returns {Object|null} Sesion activa o null si no hay ninguna.
    */
   function obtener() {
@@ -23,7 +26,11 @@ SYFT.sesion = (function () {
         return null;
       }
       var sesion = JSON.parse(texto);
-      return sesion && sesion.rol ? sesion : null;
+      if (!sesion || !sesion.rol || Number(sesion.version) !== VERSION) {
+        window.localStorage.removeItem(CLAVE);
+        return null;
+      }
+      return sesion;
     } catch (error) {
       return null;
     }
@@ -40,7 +47,8 @@ SYFT.sesion = (function () {
       nombre: sesion.nombre,
       correo: sesion.correo,
       rol: esAdmin ? 'admin' : 'cliente',
-      idUsuario: Number(sesion.idUsuario) || (esAdmin ? USUARIO_ADMIN : USUARIO_CLIENTE)
+      idUsuario: Number(sesion.idUsuario) || (esAdmin ? USUARIO_ADMIN : USUARIO_CLIENTE),
+      version: VERSION
     };
     window.localStorage.setItem(CLAVE, JSON.stringify(normalizada));
     return normalizada;
@@ -389,6 +397,10 @@ SYFT.pagina = (function () {
     SYFT.rutas.prefijo = prefijo;
     SYFT.auth.configurar(prefijo);
 
+    if (configuracion.limpiarSesion) {
+      SYFT.sesion.cerrar();
+    }
+
     var sesion = SYFT.sesion.obtener();
 
     if (configuracion.requiereRol === 'admin' && (!sesion || sesion.rol !== 'admin')) {
@@ -414,7 +426,11 @@ SYFT.pagina = (function () {
           SYFT.auth.abrir({
             modo: 'entrar',
             onExito: function () {
-              window.location.reload();
+              if (configuracion.destinoAcceso) {
+                window.location.href = prefijo + configuracion.destinoAcceso;
+              } else {
+                window.location.reload();
+              }
             }
           });
         },
