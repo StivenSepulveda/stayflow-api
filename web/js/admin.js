@@ -338,10 +338,9 @@
         celdas: [
           '#' + reserva.id_reserva,
           reserva.cliente,
-          reserva.hotel,
-          reserva.habitacion,
-          formato.fechaCorta(reserva.fecha_inicio),
-          formato.fechaCorta(reserva.fecha_fin),
+          reserva.hotel + ' · ' + reserva.habitacion,
+          formato.fechaCorta(reserva.fecha_inicio) + ' → ' +
+            formato.fechaCorta(reserva.fecha_fin),
           formato.precio(reserva.total),
           componentes.crearInsignia(reserva.estado, tipoInsignia),
           grupo(acciones)
@@ -350,10 +349,9 @@
     });
 
     return tabla(
-      ['Reserva', 'Cliente', 'Hotel', 'Habitación', 'Inicio', 'Fin', 'Total', 'Estado', 'Acciones'],
+      ['Reserva', 'Cliente', 'Alojamiento', 'Fechas', 'Total', 'Estado', 'Acciones'],
       registros,
-      'No hay reservas que coincidan con la búsqueda.',
-      'tabla-datos--ancha'
+      'No hay reservas que coincidan con la búsqueda.'
     );
   }
 
