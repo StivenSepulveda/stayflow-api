@@ -159,6 +159,11 @@ postman/
 Las peticiones se ejecutan en orden porque la reserva creada en `P08` se usa después en
 `P11`, `P12` y `P13`; el identificador viaja en la variable `idReserva` de la colección.
 
+La colección conserva las quince peticiones de la evidencia GA7-AA5-EV04. Los endpoints
+nuevos (cotización semanal, recibo, reseñas, pagos, clientes y usuarios) se probaron con
+`curl` y desde la web; no se agregaron a la colección para no alterar el informe ya
+entregado.
+
 ### Con Postman
 
 1. Importar la colección y el entorno de la carpeta `postman/`.
