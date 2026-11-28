@@ -18,7 +18,7 @@ const env = {
   DB_HOST: process.env.DB_HOST || '127.0.0.1',
   DB_PORT: Number(process.env.DB_PORT || 3307),
   DB_USUARIO: process.env.DB_USUARIO || 'stayflow_app',
-  DB_CLAVE: process.env.DB_CLAVE || 'Stayfl0w*2026',
+  DB_CLAVE: process.env.DB_CLAVE || 'cambie_esta_clave',
   DB_NOMBRE: process.env.DB_NOMBRE || 'stayflow',
   esDesarrollo: (process.env.NODE_ENV || 'development') === 'development',
 };
