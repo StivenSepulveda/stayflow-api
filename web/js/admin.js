@@ -1,35 +1,40 @@
 /**
  * STAYFLOW - Panel administrativo.
- * Archivo que faltaba en la maqueta original (admin.html lo cargaba y no
- * existia). Construye los indicadores, las secciones y los formularios
- * modales, y concentra las acciones de administracion.
+ * Consulta la API y pinta los indicadores, los hoteles con sus
+ * habitaciones y las tablas de reservas, pagos, clientes y servicios.
  */
 (function () {
   'use strict';
 
   var componentes = SYFT.componentes;
-  var datos = SYFT.datos;
+  var api = SYFT.api;
   var formato = SYFT.formato;
-  var validacion = SYFT.validacion;
 
   var contenido = document.getElementById('contenidoPanel');
   var titulo = document.getElementById('tituloPanel');
   var descripcion = document.getElementById('descripcionPanel');
   var buscador = document.getElementById('buscadorPanel');
   var botonAccion = document.getElementById('botonAccionPanel');
-  var contenedorModal = document.getElementById('contenedorModal');
   var pestanas = document.getElementById('pestanasAdmin');
 
-  var seccionActiva = (window.location.hash || '#habitaciones').replace('#', '');
+  var seccionActiva = (window.location.hash || '#hoteles').replace('#', '');
 
   var aviso = componentes.crearAlerta();
   contenido.parentNode.insertBefore(aviso, contenido);
+
+  var estado = {
+    hoteles: [],
+    reservas: [],
+    pagos: [],
+    clientes: [],
+    consumos: [],
+    cargando: true
+  };
 
   /**
    * Muestra un aviso sobre la tabla del panel.
    * @param {string} mensaje Texto del aviso.
    * @param {string} [tipo] exito o error.
-   * @returns {void}
    */
   function notificar(mensaje, tipo) {
     componentes.mostrarAlerta(aviso, mensaje, tipo || 'exito');
@@ -87,33 +92,44 @@
    * @param {string} mensajeVacio Texto cuando no hay filas.
    * @returns {HTMLElement} Tabla montada.
    */
-  function tabla(columnas, registros, mensajeVacio) {
-    var visibles = filtrar(registros);
+  function tabla(columnas, registros, mensajeVacio, clase) {
     return componentes.crearTabla({
       columnas: columnas,
-      filas: visibles.map(function (registro) {
+      filas: filtrar(registros).map(function (registro) {
         return registro.celdas;
       }),
-      mensajeVacio: mensajeVacio
+      mensajeVacio: mensajeVacio,
+      clase: clase
     });
   }
 
   /**
    * Pinta los cuatro indicadores del encabezado.
-   * @returns {void}
    */
   function pintarResumen() {
-    var disponibles = datos.habitaciones.filter(function (habitacion) {
-      return habitacion.estado === 'Disponible';
+    var totalHabitaciones = 0;
+    var disponibles = 0;
+
+    estado.hoteles.forEach(function (hotel) {
+      totalHabitaciones += Number(hotel.total_habitaciones) || 0;
+      (hotel.habitaciones || []).forEach(function (habitacion) {
+        if (habitacion.estado === 'Disponible') {
+          disponibles += 1;
+        }
+      });
+    });
+
+    var activas = estado.reservas.filter(function (reserva) {
+      return reserva.estado !== 'Cancelada' && reserva.estado !== 'Finalizada';
     }).length;
 
-    var ocupadas = datos.habitaciones.length - disponibles;
-    var activas = datos.reservas.filter(function (reserva) {
-      return reserva.estado !== 'Cancelada';
-    }).length;
-    var ingresos = datos.pagos.reduce(function (suma, pago) {
-      return suma + pago.monto;
-    }, 0);
+    var ingresos = estado.pagos
+      .filter(function (pago) {
+        return pago.estado === 'Completado';
+      })
+      .reduce(function (suma, pago) {
+        return suma + Number(pago.total);
+      }, 0);
 
     var contenedor = document.getElementById('resumenAdmin');
     contenedor.innerHTML = '';
@@ -121,206 +137,165 @@
       componentes.crearTarjetaResumen({
         etiqueta: 'Habitaciones disponibles',
         valor: String(disponibles),
-        detalle: 'de ' + datos.habitaciones.length + ' registradas'
+        detalle: 'de ' + totalHabitaciones + ' registradas'
       })
     );
     contenedor.appendChild(
       componentes.crearTarjetaResumen({
-        etiqueta: 'Habitaciones ocupadas',
-        valor: String(ocupadas),
-        detalle: 'con huésped en curso'
+        etiqueta: 'Hoteles publicados',
+        valor: String(estado.hoteles.length),
+        detalle: 'con habitaciones y tarifas'
       })
     );
     contenedor.appendChild(
       componentes.crearTarjetaResumen({
         etiqueta: 'Reservas activas',
         valor: String(activas),
-        detalle: 'pendientes, confirmadas y en curso'
+        detalle: 'pendientes y confirmadas'
       })
     );
     contenedor.appendChild(
       componentes.crearTarjetaResumen({
         etiqueta: 'Ingresos registrados',
         valor: formato.precio(ingresos),
-        detalle: datos.pagos.length + ' pagos'
+        detalle: estado.pagos.length + ' pagos'
       })
     );
   }
 
-  /* -------------------- Habitaciones -------------------- */
+  /* -------------------- Hoteles -------------------- */
 
   /**
-   * Seccion de habitaciones.
-   * @returns {HTMLElement} Tabla de habitaciones.
+   * Seccion de hoteles con sus habitaciones desplegables.
+   * @returns {HTMLElement} Acordeon de hoteles.
    */
-  function seccionHabitaciones() {
-    var registros = datos.habitaciones.map(function (habitacion) {
-      return {
-        texto: habitacion.numero + ' ' + habitacion.tipo + ' ' + habitacion.estado,
-        celdas: [
-          habitacion.numero,
-          habitacion.tipo,
-          String(habitacion.capacidad),
-          formato.precio(habitacion.precio),
-          componentes.crearInsignia(
-            habitacion.estado,
-            habitacion.estado === 'Disponible' ? 'exito' : 'alerta'
-          ),
-          grupo([
-            boton('Editar', 'btn-outline-secondary', function () {
-              abrirModalHabitacion(habitacion);
-            }),
-            boton('Eliminar', 'btn-outline-danger', function () {
-              eliminarHabitacion(habitacion);
-            })
-          ])
-        ]
-      };
-    });
+  function seccionHoteles() {
+    var lista = componentes.crearElemento('div', 'acordeon-hoteles');
 
-    return tabla(
-      ['Número', 'Tipo', 'Capacidad', 'Precio', 'Estado', 'Acciones'],
-      registros,
-      'No hay habitaciones que coincidan con la búsqueda.'
-    );
-  }
+    estado.hoteles.forEach(function (hotel, indice) {
+      var articulo = componentes.crearElemento('article', 'acordeon-hotel');
+      articulo.setAttribute('data-hotel', String(hotel.id_hotel));
 
-  /**
-   * Elimina una habitacion previa confirmacion.
-   * @param {Object} habitacion Habitacion seleccionada.
-   * @returns {void}
-   */
-  function eliminarHabitacion(habitacion) {
-    if (!window.confirm('¿Eliminar la habitación ' + habitacion.numero + '?')) {
-      return;
-    }
-    var posicion = datos.habitaciones.indexOf(habitacion);
-    datos.habitaciones.splice(posicion, 1);
-    notificar('Habitación ' + habitacion.numero + ' eliminada.');
-    pintarResumen();
-    pintarSeccion();
-  }
+      var cabecera = componentes.crearElemento('button', 'acordeon-hotel__cabecera');
+      cabecera.type = 'button';
+      cabecera.setAttribute('aria-expanded', 'false');
 
-  /**
-   * Abre el formulario modal de habitacion.
-   * @param {Object} [habitacion] Habitacion a editar; vacio para crear.
-   * @returns {void}
-   */
-  function abrirModalHabitacion(habitacion) {
-    var edicion = Boolean(habitacion);
+      var imagen = componentes.crearElemento('img', 'acordeon-hotel__imagen');
+      imagen.src = SYFT.rutas.imagen(hotel.imagen);
+      imagen.alt = 'Fotografía de ' + hotel.nombre;
 
-    var cuerpo = componentes.crearElemento('div');
-    cuerpo.innerHTML =
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="numeroHabitacion">Número</label>' +
-      '  <input class="campo__control" id="numeroHabitacion" type="text" maxlength="6">' +
-      '  <span class="campo__error">Escriba el número de la habitación.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="tipoHabitacion">Tipo</label>' +
-      '  <select class="campo__control" id="tipoHabitacion">' +
-      '    <option>Doble</option><option>Suite</option>' +
-      '    <option>Sencilla</option><option>Familiar</option>' +
-      '  </select>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="capacidadHabitacion">Capacidad</label>' +
-      '  <input class="campo__control" id="capacidadHabitacion" type="number" min="1" max="6" value="2">' +
-      '  <span class="campo__error">La capacidad debe estar entre 1 y 6 personas.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="precioHabitacion">Precio por noche (COP)</label>' +
-      '  <input class="campo__control" id="precioHabitacion" type="number" min="0" step="1000" value="150000">' +
-      '  <span class="campo__error">El precio debe ser mayor que cero.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="estadoHabitacion">Estado</label>' +
-      '  <select class="campo__control" id="estadoHabitacion">' +
-      '    <option>Disponible</option><option>Ocupada</option>' +
-      '  </select>' +
-      '</div>';
+      var datos = componentes.crearElemento('div', 'acordeon-hotel__datos');
+      datos.appendChild(componentes.crearElemento('strong', null, hotel.nombre));
+      datos.appendChild(
+        componentes.crearElemento(
+          'span',
+          null,
+          hotel.ciudad + ' · Categoría ' + (hotel.categoria || '—') + ' estrellas'
+        )
+      );
 
-    if (edicion) {
-      cuerpo.querySelector('#numeroHabitacion').value = habitacion.numero;
-      cuerpo.querySelector('#tipoHabitacion').value = habitacion.tipo;
-      cuerpo.querySelector('#capacidadHabitacion').value = habitacion.capacidad;
-      cuerpo.querySelector('#precioHabitacion').value = habitacion.precio;
-      cuerpo.querySelector('#estadoHabitacion').value = habitacion.estado;
-    }
+      var etiquetas = componentes.crearElemento('div', 'acordeon-hotel__etiquetas');
+      etiquetas.appendChild(
+        componentes.crearInsignia(
+          (hotel.habitaciones || []).length + ' habitaciones',
+          'neutra'
+        )
+      );
+      var calificacion = Number(hotel.calificacion) || 0;
+      etiquetas.appendChild(
+        componentes.crearInsignia(
+          calificacion > 0 ? '★ ' + calificacion.toFixed(1) : 'Nuevo',
+          'estrella'
+        )
+      );
 
-    contenedorModal.innerHTML = '';
+      var flecha = componentes.crearElemento('span', 'acordeon-hotel__flecha', '⌄');
 
-    var modal = componentes.crearModal({
-      id: 'modalHabitacion',
-      titulo: edicion ? 'Editar habitación' : 'Nueva habitación',
-      cuerpo: cuerpo,
-      onGuardar: function () {
-        var numero = cuerpo.querySelector('#numeroHabitacion');
-        var capacidad = cuerpo.querySelector('#capacidadHabitacion');
-        var precio = cuerpo.querySelector('#precioHabitacion');
-        var correcto = true;
+      cabecera.appendChild(imagen);
+      cabecera.appendChild(datos);
+      cabecera.appendChild(etiquetas);
+      cabecera.appendChild(flecha);
 
-        cuerpo.querySelectorAll('.campo--error').forEach(function (campo) {
-          campo.classList.remove('campo--error');
-        });
+      var cuerpo = componentes.crearElemento('div', 'acordeon-hotel__cuerpo');
+      cuerpo.hidden = indice !== 0;
 
-        if (!validacion.requerido(numero.value)) {
-          validacion.marcarError(numero, 'Escriba el número de la habitación.');
-          correcto = false;
-        }
-
-        var personas = Number(capacidad.value);
-        if (!(personas >= 1 && personas <= 6)) {
-          validacion.marcarError(capacidad, 'La capacidad debe estar entre 1 y 6 personas.');
-          correcto = false;
-        }
-
-        var tarifa = Number(precio.value);
-        if (!(tarifa > 0)) {
-          validacion.marcarError(precio, 'El precio debe ser mayor que cero.');
-          correcto = false;
-        }
-
-        if (!correcto) {
-          return;
-        }
-
-        var datosHabitacion = {
-          hotelId: edicion ? habitacion.hotelId : 1,
-          numero: numero.value.trim(),
-          tipo: cuerpo.querySelector('#tipoHabitacion').value,
-          capacidad: personas,
-          precio: tarifa,
-          estado: cuerpo.querySelector('#estadoHabitacion').value
+      var registros = (hotel.habitaciones || []).map(function (habitacion) {
+        return {
+          texto:
+            habitacion.numero + ' ' + habitacion.tipo + ' ' + habitacion.estado,
+          celdas: [
+            habitacion.numero,
+            habitacion.tipo,
+            String(habitacion.capacidad),
+            formato.precio(habitacion.precio_semana),
+            formato.precio(habitacion.precio_dia_extra),
+            componentes.crearInsignia(
+              habitacion.estado,
+              habitacion.estado === 'Disponible' ? 'exito' : 'alerta'
+            )
+          ]
         };
+      });
 
-        if (edicion) {
-          Object.assign(habitacion, datosHabitacion);
-          notificar('Habitación ' + datosHabitacion.numero + ' actualizada.');
-        } else {
-          datosHabitacion.id = datos.habitaciones.length + 1;
-          datos.habitaciones.push(datosHabitacion);
-          notificar('Habitación ' + datosHabitacion.numero + ' creada.');
-        }
+      cuerpo.appendChild(
+        tabla(
+          ['Número', 'Tipo', 'Capacidad', 'Semana', 'Día extra', 'Estado'],
+          registros,
+          'Este hotel no tiene habitaciones que coincidan con la búsqueda.'
+        )
+      );
 
-        modal.cerrar();
-        pintarResumen();
-        pintarSeccion();
+      cabecera.addEventListener('click', function () {
+        var abierto = !cuerpo.hidden;
+        cuerpo.hidden = abierto;
+        articulo.classList.toggle('acordeon-hotel--abierto', !abierto);
+        cabecera.setAttribute('aria-expanded', String(!abierto));
+      });
+
+      if (indice === 0) {
+        articulo.classList.add('acordeon-hotel--abierto');
+        cabecera.setAttribute('aria-expanded', 'true');
       }
+
+      articulo.appendChild(cabecera);
+      articulo.appendChild(cuerpo);
+      lista.appendChild(articulo);
     });
 
-    contenedorModal.appendChild(modal.elemento);
-    modal.abrir();
+    if (!estado.hoteles.length) {
+      lista.appendChild(
+        componentes.crearEstadoVacio('Sin hoteles', 'No hay hoteles publicados en la base.')
+      );
+    }
+
+    return lista;
   }
 
   /* -------------------- Reservas -------------------- */
+
+  /**
+   * Cambia el estado de una reserva contra la API.
+   * @param {Object} reserva Reserva seleccionada.
+   * @param {string} nuevo Nuevo estado.
+   */
+  function cambiarEstado(reserva, nuevo) {
+    api
+      .cambiarEstado(reserva.id_reserva, nuevo)
+      .then(function () {
+        notificar('Reserva ' + reserva.id_reserva + ' pasó a estado ' + nuevo + '.');
+        recargar();
+      })
+      .catch(function (error) {
+        notificar(error.message, 'error');
+      });
+  }
 
   /**
    * Seccion de reservas con sus acciones de estado.
    * @returns {HTMLElement} Tabla de reservas.
    */
   function seccionReservas() {
-    var registros = datos.reservas.map(function (reserva) {
+    var registros = estado.reservas.map(function (reserva) {
       var tipoInsignia =
         reserva.estado === 'Cancelada'
           ? 'alerta'
@@ -328,205 +303,58 @@
           ? 'neutra'
           : 'exito';
 
+      var acciones = [];
+
+      if (reserva.estado === 'Pendiente') {
+        acciones.push(
+          boton('Registrar llegada', 'btn-outline-success', function () {
+            cambiarEstado(reserva, 'Confirmada');
+          })
+        );
+      }
+
+      if (reserva.estado === 'Confirmada') {
+        acciones.push(
+          boton('Registrar salida', 'btn-outline-secondary', function () {
+            cambiarEstado(reserva, 'Finalizada');
+          })
+        );
+      }
+
+      if (reserva.estado !== 'Cancelada' && reserva.estado !== 'Finalizada') {
+        acciones.push(
+          boton('Cancelar', 'btn-outline-danger', function () {
+            if (window.confirm('¿Cancelar la reserva ' + reserva.id_reserva + '?')) {
+              cambiarEstado(reserva, 'Cancelada');
+            }
+          })
+        );
+      }
+
       return {
-        texto: reserva.id + ' ' + reserva.cliente + ' ' + reserva.habitacion + ' ' + reserva.estado,
+        texto:
+          reserva.id_reserva + ' ' + reserva.cliente + ' ' + reserva.hotel + ' ' +
+          reserva.estado,
         celdas: [
-          reserva.id,
+          '#' + reserva.id_reserva,
           reserva.cliente,
+          reserva.hotel,
           reserva.habitacion,
-          formato.fechaCorta(reserva.entrada),
-          formato.fechaCorta(reserva.salida),
+          formato.fechaCorta(reserva.fecha_inicio),
+          formato.fechaCorta(reserva.fecha_fin),
           formato.precio(reserva.total),
           componentes.crearInsignia(reserva.estado, tipoInsignia),
-          grupo([
-            boton('Check-in', 'btn-outline-success', function () {
-              cambiarEstado(reserva, 'En curso');
-            }),
-            boton('Check-out', 'btn-outline-secondary', function () {
-              cambiarEstado(reserva, 'Finalizada');
-            }),
-            boton('Cancelar', 'btn-outline-danger', function () {
-              if (window.confirm('¿Cancelar la reserva ' + reserva.id + '?')) {
-                cambiarEstado(reserva, 'Cancelada');
-              }
-            })
-          ])
+          grupo(acciones)
         ]
       };
     });
 
     return tabla(
-      ['Reserva', 'Cliente', 'Habitación', 'Inicio', 'Fin', 'Total', 'Estado', 'Acciones'],
+      ['Reserva', 'Cliente', 'Hotel', 'Habitación', 'Inicio', 'Fin', 'Total', 'Estado', 'Acciones'],
       registros,
-      'No hay reservas que coincidan con la búsqueda.'
+      'No hay reservas que coincidan con la búsqueda.',
+      'tabla-datos--ancha'
     );
-  }
-
-  /**
-   * Cambia el estado de una reserva y refresca la tabla.
-   * @param {Object} reserva Reserva seleccionada.
-   * @param {string} estado Nuevo estado.
-   * @returns {void}
-   */
-  function cambiarEstado(reserva, estado) {
-    reserva.estado = estado;
-    notificar('Reserva ' + reserva.id + ' pasó a estado ' + estado + '.');
-    pintarResumen();
-    pintarSeccion();
-  }
-
-  /**
-   * Abre el formulario modal para crear una reserva.
-   * @returns {void}
-   */
-  function abrirModalReserva() {
-    var cuerpo = componentes.crearElemento('div');
-    cuerpo.innerHTML =
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="clienteReserva">Cliente</label>' +
-      '  <input class="campo__control" id="clienteReserva" type="text">' +
-      '  <span class="campo__error">Escriba el nombre del cliente.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="documentoReserva">Documento</label>' +
-      '  <input class="campo__control" id="documentoReserva" type="text" inputmode="numeric">' +
-      '  <span class="campo__error">El documento debe tener entre 6 y 12 dígitos.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="hotelReserva">Hotel</label>' +
-      '  <select class="campo__control" id="hotelReserva"></select>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="habitacionReserva">Habitación</label>' +
-      '  <select class="campo__control" id="habitacionReserva"></select>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="entradaReserva">Fecha de inicio</label>' +
-      '  <input class="campo__control" id="entradaReserva" type="date">' +
-      '  <span class="campo__error">Indique una fecha de inicio válida.</span>' +
-      '</div>' +
-      '<div class="campo">' +
-      '  <label class="campo__etiqueta" for="salidaReserva">Fecha de salida</label>' +
-      '  <input class="campo__control" id="salidaReserva" type="date">' +
-      '  <span class="campo__error">La salida debe ser posterior a la entrada.</span>' +
-      '</div>' +
-      '<div class="alerta" id="totalReservaModal">Total calculado: —</div>';
-
-    var selectHotel = cuerpo.querySelector('#hotelReserva');
-    var selectHabitacion = cuerpo.querySelector('#habitacionReserva');
-    var entrada = cuerpo.querySelector('#entradaReserva');
-    var salida = cuerpo.querySelector('#salidaReserva');
-    var cajaTotal = cuerpo.querySelector('#totalReservaModal');
-
-    datos.hoteles.forEach(function (hotel) {
-      var opcion = document.createElement('option');
-      opcion.value = String(hotel.id);
-      opcion.textContent = hotel.nombre;
-      selectHotel.appendChild(opcion);
-    });
-
-    /**
-     * Rellena las habitaciones del hotel seleccionado.
-     * @returns {void}
-     */
-    function cargarHabitaciones() {
-      var hotelId = Number(selectHotel.value);
-      selectHabitacion.innerHTML = '';
-      datos.habitacionesDe(hotelId).forEach(function (habitacion) {
-        var opcion = document.createElement('option');
-        opcion.value = String(habitacion.id);
-        opcion.textContent =
-          habitacion.numero + ' · ' + habitacion.tipo + ' · ' + formato.precio(habitacion.precio);
-        selectHabitacion.appendChild(opcion);
-      });
-      actualizarTotal();
-    }
-
-    /**
-     * Recalcula el total mostrado en el modal.
-     * @returns {void}
-     */
-    function actualizarTotal() {
-      var hotel = datos.buscarHotel(Number(selectHotel.value));
-      var noches = formato.noches(entrada.value, salida.value);
-      var total = datos.calcularTotal({ precioNoche: hotel.precioNoche, noches: noches });
-      cajaTotal.textContent =
-        'Total calculado: ' + formato.precio(total) + ' (' + noches + ' noches)';
-    }
-
-    selectHotel.addEventListener('change', cargarHabitaciones);
-    entrada.addEventListener('change', actualizarTotal);
-    salida.addEventListener('change', actualizarTotal);
-
-    // Fechas sugeridas: manana y seis dias despues.
-    var hoy = new Date();
-    var inicio = new Date(hoy.getTime() + 86400000);
-    var fin = new Date(hoy.getTime() + 6 * 86400000);
-    entrada.value = inicio.toISOString().slice(0, 10);
-    salida.value = fin.toISOString().slice(0, 10);
-
-    cargarHabitaciones();
-    contenedorModal.innerHTML = '';
-
-    var modal = componentes.crearModal({
-      id: 'modalReserva',
-      titulo: 'Nueva reserva',
-      cuerpo: cuerpo,
-      onGuardar: function () {
-        var cliente = cuerpo.querySelector('#clienteReserva');
-        var documento = cuerpo.querySelector('#documentoReserva');
-        var correcto = true;
-
-        cuerpo.querySelectorAll('.campo--error').forEach(function (campo) {
-          campo.classList.remove('campo--error');
-        });
-
-        if (!validacion.requerido(cliente.value)) {
-          validacion.marcarError(cliente, 'Escriba el nombre del cliente.');
-          correcto = false;
-        }
-
-        if (!validacion.documento(documento.value)) {
-          validacion.marcarError(documento, 'El documento debe tener entre 6 y 12 dígitos.');
-          correcto = false;
-        }
-
-        if (!validacion.rangoFechas(entrada.value, salida.value)) {
-          validacion.marcarError(salida, 'La salida debe ser posterior a la entrada.');
-          correcto = false;
-        }
-
-        if (!correcto) {
-          return;
-        }
-
-        var hotel = datos.buscarHotel(Number(selectHotel.value));
-        var habitacion = datos.habitaciones.filter(function (item) {
-          return item.id === Number(selectHabitacion.value);
-        })[0];
-        var noches = formato.noches(entrada.value, salida.value);
-
-        datos.reservas.push({
-          id: 'R-' + String(datos.reservas.length + 1).padStart(3, '0'),
-          cliente: cliente.value.trim(),
-          documento: documento.value.trim(),
-          hotelId: hotel.id,
-          habitacion: habitacion.numero,
-          entrada: entrada.value,
-          salida: salida.value,
-          estado: 'Pendiente',
-          total: datos.calcularTotal({ precioNoche: habitacion.precio, noches: noches })
-        });
-
-        modal.cerrar();
-        notificar('Reserva registrada para ' + cliente.value.trim() + '.');
-        pintarResumen();
-        pintarSeccion();
-      }
-    });
-
-    contenedorModal.appendChild(modal.elemento);
-    modal.abrir();
   }
 
   /* -------------------- Pagos, clientes y servicios -------------------- */
@@ -536,70 +364,51 @@
    * @returns {HTMLElement} Tabla de pagos.
    */
   function seccionPagos() {
-    var registros = datos.pagos.map(function (pago) {
+    var registros = estado.pagos.map(function (pago) {
       return {
-        texto: pago.id + ' ' + pago.cliente + ' ' + pago.metodo,
+        texto: pago.id_pago + ' ' + pago.cliente + ' ' + pago.hotel + ' ' + pago.metodo,
         celdas: [
-          pago.id,
-          pago.reserva,
+          '#' + pago.id_pago,
           pago.cliente,
-          formato.fechaCorta(pago.fecha),
-          formato.precio(pago.monto),
-          pago.metodo
+          pago.hotel,
+          formato.fechaCorta(pago.fecha_pago),
+          formato.precio(pago.total),
+          pago.metodo,
+          componentes.crearInsignia(
+            pago.estado,
+            pago.estado === 'Completado' ? 'exito' : 'neutra'
+          )
         ]
       };
     });
 
     return tabla(
-      ['Pago', 'Reserva', 'Cliente', 'Fecha', 'Monto', 'Método'],
+      ['Pago', 'Cliente', 'Hotel', 'Fecha', 'Monto', 'Método', 'Estado'],
       registros,
       'No hay pagos registrados.'
     );
   }
 
   /**
-   * Seccion de clientes derivada de las reservas.
+   * Seccion de clientes con su actividad.
    * @returns {HTMLElement} Tabla de clientes.
    */
   function seccionClientes() {
-    var acumulado = {};
-
-    datos.reservas.forEach(function (reserva) {
-      if (!acumulado[reserva.documento]) {
-        acumulado[reserva.documento] = {
-          nombre: reserva.cliente,
-          documento: reserva.documento,
-          reservas: 0,
-          total: 0
-        };
-      }
-      acumulado[reserva.documento].reservas += 1;
-      acumulado[reserva.documento].total += reserva.total;
-    });
-
-    var registros = Object.keys(acumulado).map(function (documento) {
-      var cliente = acumulado[documento];
+    var registros = estado.clientes.map(function (cliente) {
       return {
-        texto: cliente.nombre + ' ' + cliente.documento,
+        texto: cliente.cliente + ' ' + cliente.email + ' ' + cliente.numero_documento,
         celdas: [
-          cliente.nombre,
-          cliente.documento,
+          cliente.cliente,
+          cliente.email,
+          cliente.numero_documento,
           String(cliente.reservas),
-          formato.precio(cliente.total),
-          grupo([
-            boton('Historial', 'btn-outline-secondary', function () {
-              notificar(
-                cliente.nombre + ' tiene ' + cliente.reservas + ' reservas por ' +
-                  formato.precio(cliente.total) + '.'
-              );
-            })
-          ])
+          formato.precio(cliente.valor_reservado)
         ]
       };
     });
 
     return tabla(
-      ['Cliente', 'Documento', 'Reservas', 'Valor reservado', 'Acciones'],
+      ['Cliente', 'Correo', 'Documento', 'Reservas', 'Valor reservado'],
       registros,
       'No hay clientes registrados.'
     );
@@ -610,41 +419,49 @@
    * @returns {HTMLElement} Dos tablas de llegadas y salidas.
    */
   function seccionMovimientos() {
-    var ordenadas = datos.reservas.slice().sort(function (a, b) {
-      return a.entrada < b.entrada ? -1 : 1;
-    });
-
-    var llegadas = ordenadas
-      .filter(function (reserva) {
-        return reserva.estado !== 'Cancelada' && reserva.estado !== 'Finalizada';
-      })
-      .map(function (reserva) {
-        return {
-          texto: reserva.cliente + ' ' + reserva.habitacion,
-          celdas: [
-            formato.fechaCorta(reserva.entrada),
-            reserva.cliente,
-            reserva.habitacion,
-            reserva.estado
-          ]
-        };
-      });
-
-    var salidas = ordenadas
+    var hoy = new Date().toISOString().slice(0, 10);
+    var ordenadas = estado.reservas
       .filter(function (reserva) {
         return reserva.estado !== 'Cancelada';
       })
-      .map(function (reserva) {
-        return {
-          texto: reserva.cliente + ' ' + reserva.habitacion,
-          celdas: [
-            formato.fechaCorta(reserva.salida),
-            reserva.cliente,
-            reserva.habitacion,
-            reserva.estado
-          ]
-        };
+      .slice()
+      .sort(function (a, b) {
+        return a.fecha_inicio < b.fecha_inicio ? -1 : 1;
       });
+
+    var llegadas = ordenadas
+      .filter(function (reserva) {
+        return reserva.fecha_inicio >= hoy;
+      })
+      .map(function (reserva) {
+      return {
+        texto: reserva.cliente + ' ' + reserva.hotel + ' ' + reserva.habitacion,
+        celdas: [
+          formato.fechaCorta(reserva.fecha_inicio),
+          reserva.cliente,
+          reserva.hotel,
+          reserva.habitacion,
+          reserva.estado
+        ]
+      };
+    });
+
+    var salidas = ordenadas
+      .filter(function (reserva) {
+        return reserva.fecha_fin >= hoy;
+      })
+      .map(function (reserva) {
+      return {
+        texto: reserva.cliente + ' ' + reserva.hotel + ' ' + reserva.habitacion,
+        celdas: [
+          formato.fechaCorta(reserva.fecha_fin),
+          reserva.cliente,
+          reserva.hotel,
+          reserva.habitacion,
+          reserva.estado
+        ]
+      };
+    });
 
     var fila = componentes.crearElemento('div', 'row g-3');
     var columnaLlegadas = componentes.crearElemento('div', 'col-lg-6');
@@ -654,14 +471,22 @@
       componentes.crearElemento('h3', 'tarjeta__titulo', 'Próximas llegadas')
     );
     columnaLlegadas.appendChild(
-      tabla(['Fecha', 'Cliente', 'Habitación', 'Estado'], llegadas, 'No hay llegadas programadas.')
+      tabla(
+        ['Fecha', 'Cliente', 'Hotel', 'Habitación', 'Estado'],
+        llegadas,
+        'No hay llegadas programadas.'
+      )
     );
 
     columnaSalidas.appendChild(
       componentes.crearElemento('h3', 'tarjeta__titulo', 'Próximas salidas')
     );
     columnaSalidas.appendChild(
-      tabla(['Fecha', 'Cliente', 'Habitación', 'Estado'], salidas, 'No hay salidas programadas.')
+      tabla(
+        ['Fecha', 'Cliente', 'Hotel', 'Habitación', 'Estado'],
+        salidas,
+        'No hay salidas programadas.'
+      )
     );
 
     fila.appendChild(columnaLlegadas);
@@ -670,24 +495,25 @@
   }
 
   /**
-   * Seccion de servicios adicionales.
-   * @returns {HTMLElement} Tabla de servicios.
+   * Seccion de servicios adicionales consumidos.
+   * @returns {HTMLElement} Tabla de consumos.
    */
   function seccionServicios() {
-    var registros = datos.servicios.map(function (servicio) {
+    var registros = estado.consumos.map(function (consumo) {
       return {
-        texto: servicio.habitacion + ' ' + servicio.servicio,
+        texto: consumo.cliente + ' ' + consumo.servicio + ' ' + consumo.habitacion,
         celdas: [
-          servicio.habitacion,
-          servicio.servicio,
-          formato.fechaCorta(servicio.fecha),
-          formato.precio(servicio.monto)
+          '#' + consumo.id_reserva,
+          consumo.habitacion,
+          consumo.servicio,
+          formato.fechaCorta(consumo.fecha),
+          formato.precio(consumo.monto)
         ]
       };
     });
 
     return tabla(
-      ['Habitación', 'Servicio', 'Fecha', 'Monto'],
+      ['Reserva', 'Habitación', 'Servicio', 'Fecha', 'Monto'],
       registros,
       'No hay servicios registrados.'
     );
@@ -696,19 +522,17 @@
   /* -------------------- Navegacion entre secciones -------------------- */
 
   var SECCIONES = {
-    habitaciones: {
-      etiqueta: 'Habitaciones',
-      titulo: 'Gestión de habitaciones',
-      descripcion: 'Alta, edición y retiro de habitaciones del hotel.',
-      pintar: seccionHabitaciones,
-      accion: { texto: 'Nueva habitación', alPulsar: abrirModalHabitacion }
+    hoteles: {
+      etiqueta: 'Hoteles',
+      titulo: 'Gestión de hoteles',
+      descripcion: 'Hoteles publicados y sus habitaciones con tarifas semanales.',
+      pintar: seccionHoteles
     },
     reservas: {
       etiqueta: 'Reservas',
       titulo: 'Gestión de reservas',
       descripcion: 'Control de llegadas, salidas y cancelaciones.',
-      pintar: seccionReservas,
-      accion: { texto: 'Nueva reserva', alPulsar: abrirModalReserva }
+      pintar: seccionReservas
     },
     pagos: {
       etiqueta: 'Pagos',
@@ -731,14 +555,13 @@
     servicios: {
       etiqueta: 'Servicios',
       titulo: 'Servicios adicionales',
-      descripcion: 'Consumos cargados a las habitaciones.',
+      descripcion: 'Consumos cargados a las reservas.',
       pintar: seccionServicios
     }
   };
 
   /**
    * Pinta las pestanas del panel y marca la activa.
-   * @returns {void}
    */
   function pintarPestanas() {
     pestanas.innerHTML = '';
@@ -762,30 +585,70 @@
 
   /**
    * Pinta el contenido de la seccion activa.
-   * @returns {void}
    */
   function pintarSeccion() {
-    var seccion = SECCIONES[seccionActiva] || SECCIONES.habitaciones;
+    var seccion = SECCIONES[seccionActiva] || SECCIONES.hoteles;
 
     titulo.textContent = seccion.titulo;
     descripcion.textContent = seccion.descripcion;
 
-    if (seccion.accion) {
-      botonAccion.hidden = false;
-      botonAccion.textContent = seccion.accion.texto;
-      botonAccion.onclick = function () {
-        seccion.accion.alPulsar();
-      };
-    } else {
-      botonAccion.hidden = true;
-      botonAccion.onclick = null;
-    }
+    botonAccion.hidden = true;
+    botonAccion.onclick = null;
 
     contenido.innerHTML = '';
+
+    if (estado.cargando) {
+      contenido.appendChild(
+        componentes.crearEstadoVacio('Cargando información…', 'Consultando la API de STAYFLOW.')
+      );
+      return;
+    }
+
     contenido.appendChild(seccion.pintar());
   }
 
-  buscador.addEventListener('input', pintarSeccion);
+  /**
+   * Consulta todos los recursos del panel en paralelo.
+   */
+  function recargar() {
+    estado.cargando = true;
+    pintarSeccion();
+
+    Promise.all([
+      api.hotelesCompletos(),
+      api.reservas('?limite=200'),
+      api.pagos(),
+      api.clientes(),
+      api.consumos()
+    ])
+      .then(function (resultados) {
+        estado.hoteles = resultados[0];
+        estado.reservas = resultados[1];
+        estado.pagos = resultados[2];
+        estado.clientes = resultados[3];
+        estado.consumos = resultados[4];
+        estado.cargando = false;
+        pintarResumen();
+        pintarSeccion();
+      })
+      .catch(function (error) {
+        estado.cargando = false;
+        componentes.mostrarAlerta(aviso, error.message, 'error');
+        contenido.innerHTML = '';
+        contenido.appendChild(
+          componentes.crearEstadoVacio(
+            'No se pudo cargar el panel',
+            'Verifique que la API esté encendida en http://127.0.0.1:3000.'
+          )
+        );
+      });
+  }
+
+  buscador.addEventListener('input', function () {
+    if (!estado.cargando) {
+      pintarSeccion();
+    }
+  });
 
   document.getElementById('fechaPanel').textContent = new Date().toLocaleDateString('es-CO', {
     weekday: 'long',
@@ -795,10 +658,9 @@
   });
 
   if (!SECCIONES[seccionActiva]) {
-    seccionActiva = 'habitaciones';
+    seccionActiva = 'hoteles';
   }
 
-  pintarResumen();
   pintarPestanas();
-  pintarSeccion();
+  recargar();
 })();

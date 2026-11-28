@@ -12,6 +12,11 @@
 
   cajaAlerta.appendChild(alerta);
 
+  var rolSolicitado = new URLSearchParams(window.location.search).get('rol');
+  if (rolSolicitado === 'admin') {
+    document.getElementById('tipoUsuario').value = 'admin';
+  }
+
   /**
    * Valida los campos del formulario de acceso.
    * @returns {boolean} true si el formulario es valido.
@@ -52,7 +57,7 @@
     var usuario = document.getElementById('usuario').value.trim();
 
     SYFT.sesion.guardar({
-      nombre: tipo === 'admin' ? 'Administrador SYFT' : 'Juan Pérez',
+      nombre: tipo === 'admin' ? 'Mario Lozano' : 'Juan Pérez',
       correo: usuario.indexOf('@') > -1 ? usuario : usuario + '@correo.com',
       rol: tipo
     });

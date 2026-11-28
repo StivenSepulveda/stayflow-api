@@ -11,34 +11,39 @@ para la ficha 3186606 del SENA.
 ## Requisitos
 
 - Un navegador actual (Chrome, Edge o Firefox).
-- Opcional: la API del repositorio `stayflow-api` para alimentar la lista de hoteles.
+- La API del repositorio `stayflow-api` en ejecución (`http://127.0.0.1:3000/api/v1`).
+- MySQL 8.0 con la base `stayflow` y la migración `sql/06_migracion_semanal.sql`.
 
 ## Ejecución
 
-El sitio funciona sin servidor: basta con abrir `index.html` en el navegador porque todas las
-rutas de recursos son relativas. También se puede publicar con cualquier servidor estático:
+El sitio es estático, pero necesita la API para cargar hoteles, tarifas y reservas. Desde la
+raíz del repositorio:
 
 ```bash
-npx serve stayflow-web
+npm start                  # API en http://127.0.0.1:3000
+python -m http.server 8080 # web en http://127.0.0.1:8080
 ```
 
-La capa `js/datos.js` intenta consultar `http://127.0.0.1:3000/api/v1/hoteles`; si la API no
-está en ejecución, usa los datos de demostración incluidos.
+También se puede publicar `web/` con cualquier servidor estático y ajustar `URL_API` en
+`js/datos.js` si la API queda en otro equipo.
+
+La portada y el buscador consultan la API; el inicio de sesión es simulado y se resuelve en
+un modal. Las reservas que crea la web se guardan en MySQL con su pago y su factura.
 
 ## Estructura
 
 ```text
 stayflow-web/
-  index.html                 Portada institucional
+  index.html                 Portada con galería y hoteles destacados
   login.html                 Inicio de sesión (cliente o administrador)
   admin/
     admin.html               Panel administrativo único
     admin-registro.html      Redirección de la pantalla retirada
   user/
     user-search.html         Buscador de hoteles
-    hotel-detail.html        Detalle, habitaciones y reseñas
-    cliente-pago.html        Pago con desglose calculado
-    cliente-reserva.html     Resumen y cancelación de la reserva
+    hotel-detail.html        Detalle, habitaciones, servicios y reseñas
+    cliente-pago.html        Pago con el desglose de la estancia
+    cliente-reserva.html     Recibo, impresión y cancelación
   css/
     base.css                 Variables, tipografía y estructura
     componentes.css          Catálogo de componentes
@@ -48,17 +53,19 @@ stayflow-web/
   js/
     formato.js               Formato de moneda y fechas
     validacion.js            Reglas de validación reutilizables
-    datos.js                 Datos y fórmula única del total
+    datos.js                 API, cálculo semanal y cotización
     componentes.js           Catálogo de componentes de interfaz
-    app.js                   Sesión y arranque común
-    login.js                 Acceso
+    app.js                   Sesión, modal de acceso y arranque común
+    inicio.js                Hoteles destacados de la portada
+    login.js                 Acceso del panel administrativo
     busqueda.js              Filtros del buscador
-    hotel.js                 Detalle y reseñas
+    hotel.js                 Detalle, tarifas y reseñas
     pago.js                  Pago y validación de tarjeta
-    reserva.js               Resumen de la reserva
+    reserva.js               Recibo de la reserva
     admin.js                 Panel administrativo
   imgs/
     Logo.png                 Logotipo de SYFT Solutions
+    hoteles/                 Imágenes de los hoteles y la galería
 ```
 
 ## Catálogo de componentes
@@ -86,7 +93,7 @@ stayflow-web/
 | D-02 | Rutas absolutas `/css`, `/imgs`, `/login.html` | Rutas relativas en todas las pantallas |
 | D-03 | Dos paneles administrativos duplicados | Se unificó en `admin.html`; la pantalla vieja redirige |
 | D-04 | "Eliminar reseña" visible para cualquier cliente | El botón solo se genera para el autor o el administrador |
-| D-05 | Total del pago $132.986 no coincidía con la reserva $750.000 | Una sola fórmula: tarifa × noches + servicios |
+| D-05 | Total del pago $132.986 no coincidía con la reserva $750.000 | Una sola fórmula: tarifa semanal + días extra + servicios |
 | D-06 | `elminarHabitacion()` mal escrito | `eliminarHabitacion()` con acción real |
 | D-07 | Formularios sin validación | Validación de fechas, documento, tarjeta y longitudes |
 

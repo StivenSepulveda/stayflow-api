@@ -12,6 +12,8 @@ para la ficha 3186606 del SENA.
 
 - Node.js 22 o superior
 - MySQL 8.0 con la base `stayflow` creada (scripts de la evidencia GA6-AA2-EV03)
+- Ejecutar `sql/06_migracion_semanal.sql` después de los datos maestros: agrega las
+  tarifas semanales, la imagen de cada hotel y el usuario demo de la web
 - Usuario de aplicación `stayflow_app` con permisos de lectura y escritura
 
 ## Instalación
@@ -38,13 +40,38 @@ npm run format   # aplica el formato de Prettier
 |--------|------|-------------|
 | GET | `/api/v1/salud` | Estado del servicio y versión de MySQL |
 | GET | `/api/v1/hoteles` | Lista hoteles activos (filtros `ciudad`, `categoria`) |
-| GET | `/api/v1/hoteles/:id` | Hotel con sus habitaciones |
+| GET | `/api/v1/hoteles/completo` | Hoteles con sus habitaciones (panel administrativo) |
+| GET | `/api/v1/hoteles/:id` | Hotel con sus habitaciones y tarifas |
+| GET | `/api/v1/hoteles/:id/resenas` | Reseñas activas de las habitaciones del hotel |
+| POST | `/api/v1/hoteles/:id/resenas` | Registra una reseña del hotel |
+| DELETE | `/api/v1/resenas/:id` | Elimina lógicamente una reseña |
+| GET | `/api/v1/servicios` | Catálogo de servicios adicionales activos |
 | GET | `/api/v1/reservas` | Lista reservas (filtros `estado`, `idHotel`, `limite`) |
 | GET | `/api/v1/reservas/estados` | Estados posibles de una reserva |
+| GET | `/api/v1/reservas/consumos` | Servicios consumidos por las reservas |
 | GET | `/api/v1/reservas/:id` | Detalle de una reserva |
+| GET | `/api/v1/reservas/:id/recibo` | Recibo con servicios, pago y factura |
 | POST | `/api/v1/reservas` | Crea reserva y pago pendiente en una transacción |
+| POST | `/api/v1/reservas/cotizar` | Cotiza una estancia con tarifa semanal y servicios |
+| POST | `/api/v1/reservas/semanal` | Crea la reserva semanal, el pago y la factura |
+| PATCH | `/api/v1/reservas/:id/estado` | Cambia el estado de una reserva |
 | PUT | `/api/v1/reservas/:id` | Actualiza fechas y número de personas |
 | DELETE | `/api/v1/reservas/:id` | Cancela la reserva (borrado lógico) |
+| GET | `/api/v1/pagos` | Pagos registrados con cliente y hotel |
+| GET | `/api/v1/clientes` | Clientes con número de reservas y valor reservado |
+| POST | `/api/v1/usuarios` | Registra un cliente desde el modal de la web |
+
+### Tarifa semanal
+
+`POST /api/v1/reservas/cotizar` recibe `idHabitacion`, `fechaInicio`, `fechaFin`,
+`numPersonas` y un arreglo opcional `servicios` con identificadores. Devuelve el desglose:
+
+- Menos de siete días: `precio_semana × días / 7`, redondeado a mil pesos.
+- Siete días o más: `semanas × precio_semana + días_extra × precio_dia_extra`.
+- Al alojamiento se suman los servicios adicionales seleccionados.
+
+`POST /api/v1/reservas/semanal` repite la validación, guarda la reserva, sus servicios,
+el pago completado y la factura con IVA en una sola transacción.
 
 ## Estructura
 
@@ -69,22 +96,24 @@ clásico y Bootstrap 5.3.3. No requiere compilación: se abre con doble clic sob
 
 ```
 web/
-  index.html          portada
-  login.html          inicio de sesión
-  user/               buscador, detalle del hotel, pago y resumen de la reserva
+  index.html          portada con galería y hoteles destacados
+  login.html          inicio de sesión para el panel administrativo
+  user/               buscador, detalle del hotel, pago y recibo
   admin/              panel administrativo con seis secciones
   css/                base, componentes, login, user y admin
-  js/                 datos, formato, validación, componentes, sesión y pantallas
-  imgs/               logotipo de SYFT Solutions
+  js/                 API, formato, validación, componentes, sesión y pantallas
+  imgs/               logotipo e imágenes de los hoteles
 ```
 
 Los scripts se cargan en un orden fijo: `formato.js`, `validacion.js`, `datos.js`,
 `componentes.js`, `app.js` y el archivo propio de cada pantalla. El objeto global `SYFT`
 agrupa los módulos y evita el uso de variables sueltas.
 
-La conexión con la API se controla con la constante `USAR_API` de `js/datos.js`. Con
-`USAR_API = false` la interfaz trabaja con los datos de demostración y funciona sin servidor;
-con `USAR_API = true` la lista de hoteles se consulta en `http://127.0.0.1:3000/api/v1`.
+`js/datos.js` concentra las llamadas a `http://127.0.0.1:3000/api/v1`, el cálculo de la
+tarifa semanal y la cotización temporal que viaja del detalle al pago. La portada y el
+buscador se alimentan de la API; el inicio de sesión es simulado y se resuelve en un modal
+que no cambia de página. El panel administrativo consulta los hoteles con sus habitaciones,
+las reservas, los pagos, los clientes y los consumos.
 
 ## Ejemplo de uso
 

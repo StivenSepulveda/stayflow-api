@@ -1,62 +1,49 @@
 /**
  * STAYFLOW - Pago de la reserva.
- * Toma la reserva indicada en la URL, calcula el total con la formula unica
- * de SYFT.datos.calcularTotal y valida los datos de la tarjeta.
+ * Recibe la cotizacion guardada en el detalle, muestra el mismo total,
+ * valida la tarjeta y crea la reserva en la API.
  */
 (function () {
   'use strict';
 
   var componentes = SYFT.componentes;
   var validacion = SYFT.validacion;
-  var datos = SYFT.datos;
+  var api = SYFT.api;
   var formato = SYFT.formato;
 
-  var parametros = new URLSearchParams(window.location.search);
-  var idReserva = parametros.get('reserva') || 'R-001';
-  var reserva =
-    datos.reservas.filter(function (item) {
-      return item.id === idReserva;
-    })[0] || datos.reservas[0];
+  var sesion = SYFT.sesion.obtener();
+  var guardada = SYFT.cotizacion.leer();
 
-  var hotel = datos.buscarHotel(reserva.hotelId);
-  var noches = formato.noches(reserva.entrada, reserva.salida);
-  var servicios = datos.servicios
-    .filter(function (servicio) {
-      return servicio.habitacion === reserva.habitacion;
-    })
-    .reduce(function (suma, servicio) {
-      return suma + servicio.monto;
-    }, 0);
+  if (!sesion || !guardada || !guardada.cotizacion) {
+    window.location.replace('user-search.html');
+    return;
+  }
 
-  var total = datos.calcularTotal({
-    precioNoche: hotel.precioNoche,
-    noches: noches,
-    servicios: servicios
-  });
+  var cotizacion = guardada.cotizacion;
+  var hotel = guardada.hotel;
+  var habitacion = cotizacion.habitacion;
 
   var formulario = document.getElementById('formularioPago');
   var alerta = componentes.crearAlerta();
+  var boton = document.getElementById('botonPagar');
+  var metodo = document.getElementById('metodoPago');
 
   document.getElementById('alertaPago').appendChild(alerta);
 
   /**
    * Llena los selectores de mes y año de la tarjeta.
-   * @returns {void}
    */
   function prepararFechas() {
     var mes = document.getElementById('mesTarjeta');
     var anio = document.getElementById('anioTarjeta');
-    var nombresMes = [
-      '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'
-    ];
     var anioActual = new Date().getFullYear();
 
-    nombresMes.forEach(function (numero) {
-      var opcion = document.createElement('option');
-      opcion.value = numero;
-      opcion.textContent = numero;
-      mes.appendChild(opcion);
-    });
+    for (var m = 1; m <= 12; m += 1) {
+      var opcionMes = document.createElement('option');
+      opcionMes.value = String(m).padStart(2, '0');
+      opcionMes.textContent = String(m).padStart(2, '0');
+      mes.appendChild(opcionMes);
+    }
 
     for (var i = 0; i < 6; i += 1) {
       var opcionAnio = document.createElement('option');
@@ -67,25 +54,36 @@
   }
 
   /**
-   * Pinta el resumen con el desglose y el total de la reserva.
-   * @returns {void}
+   * Pinta la ficha de la estancia y el desglose del pago.
    */
   function pintarResumen() {
-    var resumen = componentes.crearResumenPago({
-      filas: [
-        {
-          etiqueta:
-            'Habitación ' + reserva.habitacion + ' · ' + noches + ' noches × ' +
-            formato.precio(hotel.precioNoche),
-          valor: hotel.precioNoche * noches
-        },
-        { etiqueta: 'Servicios adicionales', valor: servicios },
-        { etiqueta: 'Impuestos', valor: 0 }
-      ],
-      total: total
-    });
+    document.getElementById('nombreHotelPago').textContent = hotel.nombre;
+    document.getElementById('detalleEstancia').textContent =
+      'Habitación ' + habitacion.numero + ' · ' + habitacion.tipo +
+      ' · ' + cotizacion.numPersonas + ' personas';
+    document.getElementById('fechasPago').textContent =
+      formato.fechaLarga(cotizacion.fechaInicio) + ' al ' +
+      formato.fechaLarga(cotizacion.fechaFin) + ' · ' + cotizacion.dias + ' días';
 
-    componentes.montar('#resumenPago', resumen);
+    var filas = [];
+    var etiquetaBase = cotizacion.proporcional
+      ? 'Alojamiento (' + cotizacion.dias + ' de 7 días)'
+      : 'Alojamiento (' + cotizacion.semanas + ' semana' +
+        (cotizacion.semanas === 1 ? '' : 's') +
+        (cotizacion.diasExtra ? ' + ' + cotizacion.diasExtra + ' días extra' : '') + ')';
+
+    filas.push({ etiqueta: etiquetaBase, valor: cotizacion.base });
+    (cotizacion.servicios || []).forEach(function (servicio) {
+      filas.push({ etiqueta: servicio.nombre, valor: servicio.precio });
+    });
+    if (!cotizacion.servicios || !cotizacion.servicios.length) {
+      filas.push({ etiqueta: 'Servicios adicionales', valor: 0 });
+    }
+
+    componentes.montar(
+      '#resumenPago',
+      componentes.crearResumenPago({ filas: filas, total: cotizacion.total })
+    );
   }
 
   /**
@@ -126,18 +124,41 @@
       return;
     }
 
-    reserva.total = total;
-    componentes.mostrarAlerta(
-      alerta,
-      'Pago aprobado por ' + formato.precio(total) + '. Redirigiendo a su reserva…',
-      'exito'
-    );
+    boton.disabled = true;
+    boton.textContent = 'Procesando pago…';
+    alerta.hidden = true;
 
-    window.setTimeout(function () {
-      SYFT.pagina.ir('cliente-reserva.html?reserva=' + reserva.id);
-    }, 700);
+    api
+      .crearReserva({
+        idUsuario: sesion.idUsuario,
+        idHabitacion: habitacion.id_habitacion,
+        fechaInicio: cotizacion.fechaInicio,
+        fechaFin: cotizacion.fechaFin,
+        numPersonas: cotizacion.numPersonas,
+        servicios: (cotizacion.servicios || []).map(function (servicio) {
+          return servicio.id;
+        }),
+        idMetodoPago: Number(metodo.value) || 1
+      })
+      .then(function (recibo) {
+        SYFT.cotizacion.limpiar();
+        componentes.mostrarAlerta(
+          alerta,
+          'Pago aprobado por ' + formato.precio(recibo.total) + '. Redirigiendo a su reserva…',
+          'exito'
+        );
+        window.setTimeout(function () {
+          window.location.href = 'cliente-reserva.html?reserva=' + recibo.idReserva;
+        }, 700);
+      })
+      .catch(function (error) {
+        componentes.mostrarAlerta(alerta, error.message, 'error');
+        boton.disabled = false;
+        boton.textContent = 'Confirmar pago';
+      });
   });
 
+  document.getElementById('nombreTitular').value = sesion.nombre;
   prepararFechas();
   pintarResumen();
 })();

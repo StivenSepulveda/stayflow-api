@@ -1,267 +1,235 @@
 /**
  * STAYFLOW - Capa de datos del front-end.
- * Mantiene los datos de demostracion y la unica formula de calculo
- * del total de una reserva. Si la API del proyecto esta disponible,
- * la usa para la lista de hoteles; si no, conserva los datos locales.
+ * Concentra las llamadas a la API, el calculo de la tarifa semanal y la
+ * cotizacion temporal que viaja entre el detalle, el pago y el recibo.
  */
 window.SYFT = window.SYFT || {};
 
-SYFT.datos = (function () {
+SYFT.rutas = (function () {
+  'use strict';
+
+  return {
+    prefijo: '',
+
+    /**
+     * Convierte la ruta de una imagen en una ruta util para la pagina actual.
+     * @param {string} ruta Ruta devuelta por la API o una URL completa.
+     * @returns {string} Ruta lista para el atributo src.
+     */
+    imagen: function (ruta) {
+      if (!ruta) {
+        return '';
+      }
+      if (/^https?:\/\//i.test(ruta)) {
+        return ruta;
+      }
+      return SYFT.rutas.prefijo + ruta;
+    }
+  };
+})();
+
+SYFT.api = (function () {
   'use strict';
 
   var URL_API = 'http://127.0.0.1:3000/api/v1';
 
   /**
-   * Interruptor de integracion con la API.
-   * Se deja en false para que la maqueta funcione sin servidor; al levantar
-   * stayflow-api se cambia a true y la lista de hoteles viene de MySQL.
+   * Ejecuta una peticion a la API y devuelve solo el contenido util.
+   * @param {string} ruta Ruta relativa, por ejemplo /hoteles.
+   * @param {Object} [opciones] Metodo y cuerpo de la peticion.
+   * @returns {Promise} Promesa con los datos o un error legible.
    */
-  var USAR_API = false;
+  function pedir(ruta, opciones) {
+    var configuracion = opciones || {};
+    var inicio = {
+      method: configuracion.method || 'GET',
+      headers: { Accept: 'application/json' }
+    };
 
-  var hoteles = [
-    {
-      id: 1,
-      nombre: 'Hotel Plaza Central',
-      ciudad: 'Barranquilla',
-      distancia: 'A 500 m del centro',
-      categoria: 4,
-      calificacion: 9.2,
-      precioNoche: 150000,
-      imagen: 'https://media-cdn.tripadvisor.com/media/photo-s/16/1a/ea/54/hotel-presidente-4s.jpg',
-      servicios: ['Wi-Fi', 'Desayuno', 'Piscina']
-    },
-    {
-      id: 2,
-      nombre: 'Hotel Vista Urbana',
-      ciudad: 'Cartagena',
-      distancia: 'A 1 km del centro',
-      categoria: 4,
-      calificacion: 8.8,
-      precioNoche: 180000,
-      imagen:
-        'https://images.trvl-media.com/lodging/121000000/120640000/120637200/' +
-        '120637154/47eafa18.jpg?impolicy=resizecrop&rw=575&rh=575&ra=fill',
-      servicios: ['Wi-Fi', 'Parqueadero', 'Restaurante']
-    }
-  ];
-
-  var habitaciones = [
-    { id: 1, hotelId: 1, numero: '101', tipo: 'Doble', capacidad: 2, precio: 150000, estado: 'Disponible' },
-    { id: 2, hotelId: 1, numero: '102', tipo: 'Doble', capacidad: 2, precio: 150000, estado: 'Ocupada' },
-    { id: 3, hotelId: 1, numero: '201', tipo: 'Suite', capacidad: 4, precio: 280000, estado: 'Disponible' },
-    { id: 4, hotelId: 1, numero: '202', tipo: 'Suite', capacidad: 4, precio: 280000, estado: 'Ocupada' },
-    { id: 5, hotelId: 2, numero: '301', tipo: 'Sencilla', capacidad: 1, precio: 120000, estado: 'Disponible' },
-    { id: 6, hotelId: 2, numero: '302', tipo: 'Doble', capacidad: 2, precio: 180000, estado: 'Disponible' },
-    { id: 7, hotelId: 2, numero: '401', tipo: 'Familiar', capacidad: 5, precio: 320000, estado: 'Ocupada' }
-  ];
-
-  var reservas = [
-    {
-      id: 'R-001',
-      cliente: 'Juan Pérez',
-      documento: '1234567890',
-      hotelId: 1,
-      habitacion: '101',
-      entrada: '2025-12-10',
-      salida: '2025-12-15',
-      estado: 'Confirmada',
-      total: 750000
-    },
-    {
-      id: 'R-002',
-      cliente: 'María Gómez',
-      documento: '1098765432',
-      hotelId: 1,
-      habitacion: '201',
-      entrada: '2025-12-18',
-      salida: '2025-12-20',
-      estado: 'Pendiente',
-      total: 560000
-    },
-    {
-      id: 'R-003',
-      cliente: 'Carlos Ruiz',
-      documento: '79456123',
-      hotelId: 1,
-      habitacion: '102',
-      entrada: '2025-12-08',
-      salida: '2025-12-12',
-      estado: 'En curso',
-      total: 600000
-    },
-    {
-      id: 'R-004',
-      cliente: 'Laura Sánchez',
-      documento: '1087456321',
-      hotelId: 2,
-      habitacion: '401',
-      entrada: '2025-12-22',
-      salida: '2025-12-27',
-      estado: 'Confirmada',
-      total: 1600000
-    }
-  ];
-
-  var pagos = [
-    { id: 'P-001', reserva: 'R-001', cliente: 'Juan Pérez', fecha: '2025-12-09', monto: 750000, metodo: 'Tarjeta' },
-    { id: 'P-002', reserva: 'R-002', cliente: 'María Gómez', fecha: '2025-12-07', monto: 560000, metodo: 'PSE' },
-    { id: 'P-003', reserva: 'R-003', cliente: 'Carlos Ruiz', fecha: '2025-12-08', monto: 600000, metodo: 'Efectivo' }
-  ];
-
-  var servicios = [
-    { id: 1, habitacion: '102', servicio: 'Room service', fecha: '2025-12-10', monto: 50000 },
-    { id: 2, habitacion: '401', servicio: 'Lavandería', fecha: '2025-12-23', monto: 30000 }
-  ];
-
-  var resenas = [
-    {
-      id: 1,
-      hotelId: 1,
-      autor: 'María Gómez',
-      calificacion: 5,
-      fecha: '2025-11-02',
-      texto: 'Excelente atención y ubicación. El desayuno es muy completo.'
-    },
-    {
-      id: 2,
-      hotelId: 1,
-      autor: 'Carlos Ruiz',
-      calificacion: 4,
-      fecha: '2025-10-21',
-      texto: 'Habitaciones amplias y limpias. El ascensor demoró un poco.'
-    },
-    {
-      id: 3,
-      hotelId: 2,
-      autor: 'Juan Pérez',
-      calificacion: 4,
-      fecha: '2025-10-05',
-      texto: 'Muy buena relación entre precio y calidad. Volvería.'
-    }
-  ];
-
-  /**
-   * Calcula el valor de una reserva: noches por tarifa mas servicios.
-   * Es la unica formula de total del front-end; ninguna pantalla la repite.
-   * @param {Object} opciones Datos del calculo.
-   * @param {number} opciones.precioNoche Tarifa por noche.
-   * @param {number} opciones.noches Cantidad de noches.
-   * @param {number} [opciones.servicios] Valor de servicios adicionales.
-   * @returns {number} Total en pesos.
-   */
-  function calcularTotal(opciones) {
-    var noches = Number(opciones.noches) || 0;
-    var tarifa = Number(opciones.precioNoche) || 0;
-    var extras = Number(opciones.servicios) || 0;
-    return Math.max(0, tarifa * noches + extras);
-  }
-
-  /**
-   * Busca un hotel por su identificador.
-   * @param {number} id Identificador del hotel.
-   * @returns {Object|undefined} Hotel encontrado.
-   */
-  function buscarHotel(id) {
-    return hoteles.filter(function (hotel) {
-      return hotel.id === Number(id);
-    })[0];
-  }
-
-  /**
-   * Devuelve las habitaciones de un hotel.
-   * @param {number} hotelId Identificador del hotel.
-   * @returns {Array} Habitaciones del hotel.
-   */
-  function habitacionesDe(hotelId) {
-    return habitaciones.filter(function (habitacion) {
-      return habitacion.hotelId === Number(hotelId);
-    });
-  }
-
-  /**
-   * Devuelve las resenas de un hotel, de la mas reciente a la mas antigua.
-   * @param {number} hotelId Identificador del hotel.
-   * @returns {Array} Resenas ordenadas.
-   */
-  function resenasDe(hotelId) {
-    return resenas
-      .filter(function (resena) {
-        return resena.hotelId === Number(hotelId);
-      })
-      .sort(function (a, b) {
-        return a.fecha < b.fecha ? 1 : -1;
-      });
-  }
-
-  /**
-   * Agrega una resena al arreglo en memoria.
-   * @param {Object} resena Datos de la resena.
-   * @returns {Object} Resena creada con su identificador.
-   */
-  function agregarResena(resena) {
-    var nueva = Object.assign({ id: resenas.length + 1 }, resena);
-    resenas.push(nueva);
-    return nueva;
-  }
-
-  /**
-   * Elimina una resena por su identificador.
-   * @param {number} id Identificador de la resena.
-   * @returns {boolean} true si se elimino.
-   */
-  function eliminarResena(id) {
-    var posicion = resenas.findIndex(function (resena) {
-      return resena.id === Number(id);
-    });
-    if (posicion === -1) {
-      return false;
-    }
-    resenas.splice(posicion, 1);
-    return true;
-  }
-
-  /**
-   * Consulta los hoteles en la API y, si falla, devuelve los locales.
-   * @returns {Promise<Array>} Lista de hoteles.
-   */
-  function cargarHoteles() {
-    if (!USAR_API) {
-      return Promise.resolve(hoteles);
+    if (configuracion.body !== undefined) {
+      inicio.headers['Content-Type'] = 'application/json';
+      inicio.body = JSON.stringify(configuracion.body);
     }
 
-    return fetch(URL_API + '/hoteles', { headers: { Accept: 'application/json' } })
+    return fetch(URL_API + ruta, inicio)
       .then(function (respuesta) {
-        if (!respuesta.ok) {
-          throw new Error('Respuesta ' + respuesta.status);
-        }
-        return respuesta.json();
+        return respuesta
+          .json()
+          .catch(function () {
+            return null;
+          })
+          .then(function (cuerpo) {
+            if (!respuesta.ok || !cuerpo || cuerpo.ok === false) {
+              var mensaje =
+                (cuerpo && cuerpo.error && cuerpo.error.mensaje) ||
+                'La API respondio con el codigo ' + respuesta.status + '.';
+              throw new Error(mensaje);
+            }
+            return cuerpo.datos;
+          });
       })
-      .then(function (cuerpo) {
-        var lista = Array.isArray(cuerpo) ? cuerpo : cuerpo.datos || cuerpo.data || [];
-        if (!Array.isArray(lista) || lista.length === 0 || !lista[0].nombre) {
-          throw new Error('Formato inesperado');
+      .catch(function (error) {
+        if (error instanceof TypeError) {
+          throw new Error(
+            'No se pudo conectar con la API. Verifique que el servidor este en ' +
+              URL_API + '.'
+          );
         }
-        return lista;
-      })
-      .catch(function () {
-        return hoteles;
+        throw error;
       });
   }
 
   return {
-    URL_API: URL_API,
-    hoteles: hoteles,
-    habitaciones: habitaciones,
-    reservas: reservas,
-    pagos: pagos,
-    servicios: servicios,
-    resenas: resenas,
-    calcularTotal: calcularTotal,
-    buscarHotel: buscarHotel,
-    habitacionesDe: habitacionesDe,
-    resenasDe: resenasDe,
-    agregarResena: agregarResena,
-    eliminarResena: eliminarResena,
-    cargarHoteles: cargarHoteles
+    URL: URL_API,
+    pedir: pedir,
+    hoteles: function () {
+      return pedir('/hoteles');
+    },
+    hotelesCompletos: function () {
+      return pedir('/hoteles/completo');
+    },
+    hotel: function (id) {
+      return pedir('/hoteles/' + id);
+    },
+    servicios: function () {
+      return pedir('/servicios');
+    },
+    cotizar: function (datos) {
+      return pedir('/reservas/cotizar', { method: 'POST', body: datos });
+    },
+    crearReserva: function (datos) {
+      return pedir('/reservas/semanal', { method: 'POST', body: datos });
+    },
+    recibo: function (id) {
+      return pedir('/reservas/' + id + '/recibo');
+    },
+    reservas: function (consulta) {
+      return pedir('/reservas' + (consulta || ''));
+    },
+    cambiarEstado: function (id, estado) {
+      return pedir('/reservas/' + id + '/estado', {
+        method: 'PATCH',
+        body: { estado: estado }
+      });
+    },
+    pagos: function () {
+      return pedir('/pagos');
+    },
+    clientes: function () {
+      return pedir('/clientes');
+    },
+    consumos: function () {
+      return pedir('/reservas/consumos');
+    },
+    resenasHotel: function (id) {
+      return pedir('/hoteles/' + id + '/resenas');
+    },
+    crearResena: function (id, datos) {
+      return pedir('/hoteles/' + id + '/resenas', { method: 'POST', body: datos });
+    },
+    eliminarResena: function (id) {
+      return pedir('/resenas/' + id, { method: 'DELETE' });
+    },
+    registrar: function (datos) {
+      return pedir('/usuarios', { method: 'POST', body: datos });
+    }
+  };
+})();
+
+SYFT.precio = (function () {
+  'use strict';
+
+  /**
+   * Cuenta los dias entre dos fechas ISO sin depender de la zona horaria.
+   * @param {string} inicio Fecha inicial.
+   * @param {string} fin Fecha final.
+   * @returns {number} Dias completos.
+   */
+  function diasEntre(inicio, fin) {
+    if (!inicio || !fin) {
+      return 0;
+    }
+    var a = String(inicio).slice(0, 10).split('-').map(Number);
+    var b = String(fin).slice(0, 10).split('-').map(Number);
+    var dias = Math.round(
+      (Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000
+    );
+    return dias > 0 ? dias : 0;
+  }
+
+  /**
+   * Calcula el desglose de una estancia con tarifa semanal.
+   * Menos de siete dias se cobra proporcional; desde siete dias se cobran
+   * semanas completas mas los dias extra.
+   * @param {Object} opciones Datos del calculo.
+   * @returns {Object} Desglose con base, servicios y total.
+   */
+  function desglose(opciones) {
+    var dias = Number(opciones.dias) || 0;
+    var semana = Number(opciones.precioSemana) || 0;
+    var diaExtra = Number(opciones.precioDiaExtra) || 0;
+    var servicios = Number(opciones.servicios) || 0;
+    var semanas = 0;
+    var extras = 0;
+    var base = 0;
+    var proporcional = dias > 0 && dias < 7;
+
+    if (proporcional) {
+      extras = dias;
+      base = Math.round((semana * dias) / 7 / 1000) * 1000;
+    } else if (dias >= 7) {
+      semanas = Math.floor(dias / 7);
+      extras = dias % 7;
+      base = semanas * semana + extras * diaExtra;
+    }
+
+    return {
+      dias: dias,
+      semanas: semanas,
+      diasExtra: extras,
+      proporcional: proporcional,
+      base: base,
+      totalServicios: servicios,
+      total: base + servicios
+    };
+  }
+
+  return {
+    diasEntre: diasEntre,
+    desglose: desglose
+  };
+})();
+
+SYFT.cotizacion = (function () {
+  'use strict';
+
+  var CLAVE = 'stayflow.cotizacion';
+
+  return {
+    /**
+     * Guarda la cotizacion que se usara en el pago.
+     * @param {Object} datos Cotizacion completa.
+     */
+    guardar: function (datos) {
+      window.localStorage.setItem(CLAVE, JSON.stringify(datos));
+    },
+
+    /**
+     * Recupera la cotizacion guardada.
+     * @returns {Object|null} Cotizacion o null si no existe.
+     */
+    leer: function () {
+      try {
+        var texto = window.localStorage.getItem(CLAVE);
+        return texto ? JSON.parse(texto) : null;
+      } catch (error) {
+        return null;
+      }
+    },
+
+    /** Elimina la cotizacion guardada. */
+    limpiar: function () {
+      window.localStorage.removeItem(CLAVE);
+    }
   };
 })();

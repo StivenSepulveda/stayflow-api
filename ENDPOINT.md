@@ -406,6 +406,7 @@ Vista: `vw_reservas_detalle` (une reserva, cliente, hotel y habitación).
 | `sql/03_datos_transaccionales.sql` | Datos de prueba |
 | `sql/04_consultas.sql` | Consultas del proyecto |
 | `sql/05_pruebas_restricciones.sql` | Pruebas de integridad |
+| `sql/06_migracion_semanal.sql` | Tarifas semanales, imágenes y usuario demo |
 
 ## 6. Repositorio
 

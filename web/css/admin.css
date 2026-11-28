@@ -8,7 +8,8 @@
 }
 
 .panel-admin {
-  padding: 26px 0 46px;
+  padding-top: 26px;
+  padding-bottom: 46px;
 }
 
 .panel-admin__encabezado {
@@ -88,5 +89,131 @@
 @media (max-width: 900px) {
   .rejilla-resumen {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------------- Tablas anchas ---------------- */
+
+.tabla-datos--ancha {
+  min-width: 1080px;
+}
+
+.tabla-datos--ancha th,
+.tabla-datos--ancha td {
+  white-space: nowrap;
+}
+
+/* La columna de acciones queda visible mientras se desplaza la tabla. */
+.tabla-datos--ancha thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background: #0a63d8;
+}
+
+.tabla-datos--ancha tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: #ffffff;
+  box-shadow: -8px 0 12px rgba(11, 27, 77, 0.08);
+}
+
+.tabla-datos--ancha tbody tr:hover td:last-child {
+  background: #f7f5ff;
+}
+
+/* ---------------- Acordeon de hoteles ---------------- */
+
+.acordeon-hoteles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acordeon-hotel {
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.acordeon-hotel--abierto {
+  border-color: #c9bcff;
+  box-shadow: 0 12px 26px rgba(95, 37, 252, 0.14);
+}
+
+.acordeon-hotel__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acordeon-hotel__cabecera:hover {
+  background: #faf8ff;
+}
+
+.acordeon-hotel__imagen {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.acordeon-hotel__datos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.acordeon-hotel__datos strong {
+  font-size: 1rem;
+  color: var(--color-profundo);
+}
+
+.acordeon-hotel__datos span {
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.acordeon-hotel__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.acordeon-hotel__flecha {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--color-primario);
+  transition: transform var(--transicion);
+}
+
+.acordeon-hotel--abierto .acordeon-hotel__flecha {
+  transform: rotate(180deg);
+}
+
+.acordeon-hotel__cuerpo {
+  padding: 0 16px 16px;
+}
+
+@media (max-width: 700px) {
+  .acordeon-hotel__etiquetas {
+    display: none;
+  }
+
+  .acordeon-hotel__imagen {
+    width: 64px;
+    height: 52px;
   }
 }

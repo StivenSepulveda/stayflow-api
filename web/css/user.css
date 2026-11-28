@@ -126,3 +126,306 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------------- Detalle con habitaciones seleccionables ---------------- */
+
+.detalle-hotel {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.detalle-hotel__contenido {
+  min-width: 0;
+}
+
+.detalle-hotel__lateral {
+  position: sticky;
+  top: 92px;
+}
+
+.detalle-hotel__datos {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  color: #3a4150;
+  line-height: 1.55;
+}
+
+.seccion--compacta {
+  padding-top: 26px;
+  padding-bottom: 0;
+}
+
+.rejilla-habitaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.habitacion-opcion {
+  position: relative;
+  display: block;
+  padding: 16px 16px 14px 44px;
+  background: var(--color-superficie);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio);
+  cursor: pointer;
+  transition: border-color var(--transicion), box-shadow var(--transicion),
+    transform var(--transicion);
+}
+
+.habitacion-opcion:hover {
+  border-color: #b9a8ff;
+  transform: translateY(-2px);
+}
+
+.habitacion-opcion input[type="radio"] {
+  position: absolute;
+  left: 16px;
+  top: 18px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primario);
+}
+
+.habitacion-opcion--activa {
+  border-color: var(--color-primario);
+  box-shadow: 0 12px 28px rgba(95, 37, 252, 0.2);
+}
+
+.habitacion-opcion--bloqueada {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: #f5f6fa;
+}
+
+.habitacion-opcion--bloqueada:hover {
+  transform: none;
+  border-color: var(--color-borde);
+}
+
+.habitacion-opcion__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.habitacion-opcion__cabecera strong {
+  color: var(--color-profundo);
+}
+
+.habitacion-opcion__tipo {
+  margin: 2px 0 8px;
+  font-size: 0.84rem;
+  color: var(--color-texto-suave);
+}
+
+.habitacion-opcion__precio {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.habitacion-opcion__precio span {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+
+.habitacion-opcion__extra {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #3a4150;
+}
+
+.habitacion-opcion__desc {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+
+.habitacion-opcion__aviso {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-acento);
+}
+
+.rejilla-servicios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.servicio-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pequeno);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: border-color var(--transicion), background var(--transicion);
+}
+
+.servicio-opcion:hover {
+  border-color: #b9a8ff;
+  background: #faf8ff;
+}
+
+.servicio-opcion input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primario);
+}
+
+.servicio-opcion span {
+  flex: 1;
+}
+
+.servicio-opcion strong {
+  color: var(--color-profundo);
+}
+
+.resumen-estancia__hotel {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: var(--color-texto-suave);
+}
+
+.resumen-estancia__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 0.86rem;
+  color: #3a4150;
+}
+
+.resumen-estancia__fila strong {
+  text-align: right;
+  color: var(--color-profundo);
+}
+
+.resumen-estancia .resumen-pago {
+  margin-top: 12px;
+}
+
+/* ---------------- Pago ---------------- */
+
+.pago-rejilla {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.pago-resumen {
+  position: sticky;
+  top: 92px;
+}
+
+/* ---------------- Recibo ---------------- */
+
+.recibo__cabecera {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  margin-bottom: 18px;
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.recibo__imagen {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: var(--radio-pequeno);
+}
+
+.recibo__titulo .titulo-seccion {
+  margin: 8px 0 4px;
+}
+
+.recibo__rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.recibo__bloque,
+.recibo__pago {
+  padding: 20px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.recibo__pago {
+  margin-top: 18px;
+}
+
+/* ---------------- Modal de acceso ---------------- */
+
+.modal-acceso__texto {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: var(--color-texto-suave);
+}
+
+.modal-acceso__tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: #eef1f7;
+  border-radius: 10px;
+}
+
+.modal-acceso__tab {
+  flex: 1;
+  padding: 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5566;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.modal-acceso__tab.activo {
+  background: #ffffff;
+  color: var(--color-primario);
+  box-shadow: 0 4px 12px rgba(11, 27, 77, 0.12);
+}
+
+.modal-acceso__nota {
+  margin: 14px 0 0;
+  font-size: 0.76rem;
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .detalle-hotel,
+  .pago-rejilla,
+  .recibo__rejilla,
+  .recibo__cabecera {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-hotel__lateral,
+  .pago-resumen {
+    position: static;
+  }
+
+  .recibo__imagen {
+    height: 200px;
+  }
+}

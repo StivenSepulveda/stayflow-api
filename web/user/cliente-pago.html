@@ -15,65 +15,88 @@
 
   <div data-componente="barra"></div>
 
-  <main class="contenedor contenedor--estrecho seccion">
+  <main class="contenedor contenedor--ancho seccion">
 
-    <h1 class="titulo-seccion">Información de pago</h1>
+    <h1 class="titulo-seccion">Pago de la reserva</h1>
     <p class="texto-suave mb-4">
-      El total que aparece abajo se calcula con las noches de la reserva y sus servicios.
+      Revise el resumen de la estancia y complete los datos de la tarjeta.
     </p>
 
     <div id="alertaPago" class="mb-3"></div>
 
-    <form id="formularioPago" class="tarjeta" novalidate>
-      <div class="tarjeta__cuerpo">
+    <div class="pago-rejilla">
+      <form id="formularioPago" class="tarjeta" novalidate>
+        <div class="tarjeta__cuerpo">
 
-        <div class="campo">
-          <label class="campo__etiqueta" for="nombreTitular">Nombre completo del titular</label>
-          <input class="campo__control" id="nombreTitular" type="text" autocomplete="cc-name"
-            placeholder="Como aparece en la tarjeta">
-          <span class="campo__error">Escriba el nombre del titular.</span>
-        </div>
+          <h2 class="tarjeta__titulo">Datos del pago</h2>
 
-        <div class="campo">
-          <label class="campo__etiqueta" for="numeroTarjeta">Número de tarjeta</label>
-          <input class="campo__control" id="numeroTarjeta" type="text" inputmode="numeric"
-            autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23">
-          <span class="campo__error">El número debe tener entre 13 y 19 dígitos.</span>
-        </div>
+          <div class="campo">
+            <label class="campo__etiqueta" for="nombreTitular">Nombre completo del titular</label>
+            <input class="campo__control" id="nombreTitular" type="text" autocomplete="cc-name"
+              placeholder="Como aparece en la tarjeta">
+            <span class="campo__error">Escriba el nombre del titular.</span>
+          </div>
 
-        <div class="row g-3">
-          <div class="col-4">
-            <div class="campo">
-              <label class="campo__etiqueta" for="codigoTarjeta">Código</label>
-              <input class="campo__control" id="codigoTarjeta" type="text" inputmode="numeric"
-                autocomplete="cc-csc" placeholder="123" maxlength="4">
-              <span class="campo__error">Código de 3 o 4 dígitos.</span>
+          <div class="campo">
+            <label class="campo__etiqueta" for="numeroTarjeta">Número de tarjeta</label>
+            <input class="campo__control" id="numeroTarjeta" type="text" inputmode="numeric"
+              autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23">
+            <span class="campo__error">El número debe tener entre 13 y 19 dígitos.</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-4">
+              <div class="campo">
+                <label class="campo__etiqueta" for="codigoTarjeta">Código</label>
+                <input class="campo__control" id="codigoTarjeta" type="text" inputmode="numeric"
+                  autocomplete="cc-csc" placeholder="123" maxlength="4">
+                <span class="campo__error">Código de 3 o 4 dígitos.</span>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="campo">
+                <label class="campo__etiqueta" for="mesTarjeta">Mes</label>
+                <select class="campo__control" id="mesTarjeta"></select>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="campo">
+                <label class="campo__etiqueta" for="anioTarjeta">Año</label>
+                <select class="campo__control" id="anioTarjeta"></select>
+              </div>
             </div>
           </div>
-          <div class="col-4">
-            <div class="campo">
-              <label class="campo__etiqueta" for="mesTarjeta">Mes</label>
-              <select class="campo__control" id="mesTarjeta"></select>
-            </div>
+
+          <div class="campo">
+            <label class="campo__etiqueta" for="metodoPago">Método de pago</label>
+            <select class="campo__control" id="metodoPago">
+              <option value="1">Tarjeta débito</option>
+              <option value="2">Tarjeta crédito</option>
+              <option value="3">Transferencia</option>
+              <option value="4">PSE</option>
+            </select>
           </div>
-          <div class="col-4">
-            <div class="campo">
-              <label class="campo__etiqueta" for="anioTarjeta">Año</label>
-              <select class="campo__control" id="anioTarjeta"></select>
-            </div>
-          </div>
+
+          <button type="submit" class="btn btn-marca w-100" id="botonPagar">Confirmar pago</button>
         </div>
+      </form>
 
-        <div id="resumenPago" class="mb-3"></div>
+      <aside class="tarjeta pago-resumen">
+        <div class="tarjeta__cuerpo">
+          <span class="insignia insignia--exito">Reserva en línea</span>
+          <h2 class="tarjeta__titulo mt-2" id="nombreHotelPago">Hotel</h2>
+          <p class="texto-suave mb-1" id="detalleEstancia"></p>
+          <p class="texto-suave mb-3" id="fechasPago"></p>
 
-        <button type="submit" class="btn btn-marca w-100">Confirmar pago</button>
-      </div>
-    </form>
+          <div id="resumenPago"></div>
 
-    <p class="texto-ayuda mt-3">
-      El pago es simulado: el proyecto formativo no procesa dinero real. Los datos de la
-      tarjeta no se almacenan.
-    </p>
+          <p class="texto-ayuda mt-3">
+            El pago es simulado: el proyecto formativo no procesa dinero real. Los datos de la
+            tarjeta no se almacenan.
+          </p>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <div data-componente="pie"></div>
@@ -82,15 +105,18 @@
   <script src="../js/validacion.js"></script>
   <script src="../js/datos.js"></script>
   <script src="../js/componentes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/app.js"></script>
-  <script src="../js/pago.js"></script>
   <script>
     SYFT.pagina.iniciar({
       prefijo: '../',
       titulo: 'STAYFLOW | Cliente',
-      enlaceMarca: 'user-search.html'
+      enlaceMarca: 'user-search.html',
+      requiereSesion: true,
+      destinoSinSesion: 'user/user-search.html?auth=1'
     });
   </script>
+  <script src="../js/pago.js"></script>
 </body>
 
 </html>

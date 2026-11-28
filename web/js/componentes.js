@@ -34,9 +34,9 @@ SYFT.componentes = (function () {
    * @param {Object} opciones Datos de la barra.
    * @param {string} opciones.titulo Texto junto al logo.
    * @param {string} opciones.enlaceMarca Destino al pulsar la marca.
-   * @param {string} opciones.usuario Nombre del usuario en sesion.
-   * @param {string} opciones.rol Rol legible (Cliente o Administrador).
-   * @param {string} opciones.enlaceSalir Destino del boton Cerrar sesion.
+   * @param {Object|null} opciones.sesion Sesion activa o null para invitado.
+   * @param {Function} [opciones.onEntrar] Accion del boton Iniciar sesion.
+   * @param {Function} [opciones.onSalir] Accion del boton Cerrar sesion.
    * @returns {HTMLElement} Barra lista para insertar.
    */
   function crearBarraNavegacion(opciones) {
@@ -53,19 +53,40 @@ SYFT.componentes = (function () {
     marca.appendChild(crearElemento('span', null, opciones.titulo));
 
     var acciones = crearElemento('div', 'barra-navegacion__acciones');
-    var usuario = crearElemento('span', 'barra-navegacion__usuario');
-    var nombre = opciones.usuario || 'Invitado';
-    usuario.appendChild(
-      crearElemento('span', 'barra-navegacion__avatar', nombre.charAt(0).toUpperCase())
-    );
-    usuario.appendChild(crearElemento('strong', null, nombre));
-    usuario.appendChild(crearElemento('span', null, '(' + opciones.rol + ')'));
+    var sesion = opciones.sesion;
 
-    var salir = crearElemento('a', 'btn-contorno', 'Cerrar sesión');
-    salir.href = opciones.enlaceSalir;
+    if (sesion) {
+      var usuario = crearElemento('span', 'barra-navegacion__usuario');
+      usuario.appendChild(
+        crearElemento(
+          'span',
+          'barra-navegacion__avatar',
+          sesion.nombre.charAt(0).toUpperCase()
+        )
+      );
+      usuario.appendChild(crearElemento('strong', null, sesion.nombre));
+      usuario.appendChild(
+        crearElemento('span', null, '(' + (sesion.rol === 'admin' ? 'Administrador' : 'Cliente') + ')')
+      );
 
-    acciones.appendChild(usuario);
-    acciones.appendChild(salir);
+      var salir = crearElemento('button', 'btn-contorno', 'Cerrar sesión');
+      salir.type = 'button';
+      salir.addEventListener('click', opciones.onSalir);
+
+      acciones.appendChild(usuario);
+      acciones.appendChild(salir);
+    } else {
+      var invitado = crearElemento('span', 'barra-navegacion__usuario');
+      invitado.appendChild(crearElemento('span', 'barra-navegacion__avatar', '?'));
+      invitado.appendChild(crearElemento('strong', null, 'Invitado'));
+
+      var entrar = crearElemento('button', 'btn-contorno', 'Iniciar sesión');
+      entrar.type = 'button';
+      entrar.addEventListener('click', opciones.onEntrar);
+
+      acciones.appendChild(invitado);
+      acciones.appendChild(entrar);
+    }
 
     barra.appendChild(marca);
     barra.appendChild(acciones);
@@ -102,42 +123,62 @@ SYFT.componentes = (function () {
 
   /**
    * C-04 Tarjeta de hotel.
-   * @param {Object} hotel Datos del hotel.
+   * @param {Object} hotel Datos del hotel que devuelve la API.
    * @param {Object} opciones Opciones de la tarjeta.
-   * @param {string} opciones.enlaceDetalle Destino del boton Ver mas.
+   * @param {Function} [opciones.onSeleccionar] Accion al elegir el hotel.
    * @returns {HTMLElement} Tarjeta completa.
    */
   function crearTarjetaHotel(hotel, opciones) {
     var tarjeta = crearElemento('article', 'tarjeta-hotel');
+    tarjeta.setAttribute('data-hotel', String(hotel.id_hotel));
 
     var imagen = crearElemento('img', 'tarjeta-hotel__imagen');
-    imagen.src = hotel.imagen;
+    imagen.src = SYFT.rutas.imagen(hotel.imagen);
     imagen.alt = 'Fotografía de ' + hotel.nombre;
     imagen.loading = 'lazy';
 
     var cuerpo = crearElemento('div', 'tarjeta-hotel__cuerpo');
     cuerpo.appendChild(crearElemento('h3', 'tarjeta-hotel__nombre', hotel.nombre));
     cuerpo.appendChild(
-      crearElemento('p', 'tarjeta-hotel__ubicacion', hotel.distancia + ' · ' + hotel.ciudad)
+      crearElemento(
+        'p',
+        'tarjeta-hotel__ubicacion',
+        hotel.ciudad + ' · Categoría ' + (hotel.categoria || '—') + ' estrellas'
+      )
     );
 
     var servicios = crearElemento('div', 'tarjeta-hotel__servicios');
+    var calificacion = Number(hotel.calificacion) || 0;
     servicios.appendChild(
-      crearInsignia('★ ' + hotel.calificacion.toFixed(1), 'estrella')
+      crearInsignia(
+        calificacion > 0 ? '★ ' + calificacion.toFixed(1) : 'Nuevo',
+        'estrella'
+      )
     );
-    hotel.servicios.forEach(function (servicio) {
+    (hotel.servicios || []).forEach(function (servicio) {
       servicios.appendChild(crearInsignia(servicio, 'neutra'));
     });
     cuerpo.appendChild(servicios);
 
+    if (hotel.descripcion) {
+      cuerpo.appendChild(crearElemento('p', 'tarjeta-hotel__descripcion', hotel.descripcion));
+    }
+
     var precio = crearElemento('p', 'tarjeta-hotel__precio');
-    precio.appendChild(document.createTextNode(formato.precio(hotel.precioNoche)));
-    precio.appendChild(crearElemento('span', null, ' por noche'));
+    precio.appendChild(
+      document.createTextNode('Desde ' + formato.precio(hotel.precio_desde))
+    );
+    precio.appendChild(crearElemento('span', null, ' por semana'));
     cuerpo.appendChild(precio);
 
     var acciones = crearElemento('div', 'tarjeta-hotel__acciones');
-    var ver = crearElemento('a', 'btn btn-marca btn-sm', 'Ver más');
-    ver.href = opciones.enlaceDetalle + '?hotel=' + hotel.id;
+    var ver = crearElemento('button', 'btn btn-marca btn-sm', 'Ver habitaciones');
+    ver.type = 'button';
+    ver.addEventListener('click', function () {
+      if (opciones.onSeleccionar) {
+        opciones.onSeleccionar(hotel);
+      }
+    });
     acciones.appendChild(ver);
 
     tarjeta.appendChild(imagen);
@@ -156,7 +197,7 @@ SYFT.componentes = (function () {
    */
   function crearTabla(opciones) {
     var contenedor = crearElemento('div', 'panel-admin__scroll');
-    var tabla = crearElemento('table', 'tabla-datos');
+    var tabla = crearElemento('table', 'tabla-datos' + (opciones.clase ? ' ' + opciones.clase : ''));
 
     var encabezado = crearElemento('thead');
     var filaTitulos = crearElemento('tr');

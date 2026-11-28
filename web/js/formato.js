@@ -70,6 +70,28 @@ SYFT.formato = (function () {
   }
 
   /**
+   * Convierte una fecha y hora a texto corto en espanol.
+   * @param {string} valor Fecha en formato ISO o de MySQL.
+   * @returns {string} Por ejemplo "27/11/2026, 20:53".
+   */
+  function fechaHora(valor) {
+    if (!valor) {
+      return '';
+    }
+    var fecha = new Date(String(valor).replace(' ', 'T'));
+    if (isNaN(fecha.getTime())) {
+      return String(valor);
+    }
+    return fecha.toLocaleString('es-CO', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  /**
    * Toma las iniciales de un nombre para el avatar de las resenas.
    * @param {string} nombre Nombre completo.
    * @returns {string} Una o dos letras en mayuscula.
@@ -98,6 +120,7 @@ SYFT.formato = (function () {
     precio: precio,
     fechaCorta: fechaCorta,
     fechaLarga: fechaLarga,
+    fechaHora: fechaHora,
     noches: noches,
     iniciales: iniciales,
     estrellas: estrellas

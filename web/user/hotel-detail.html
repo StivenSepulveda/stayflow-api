@@ -21,34 +21,43 @@
       <a href="user-search.html" class="text-decoration-none">&larr; Volver a los resultados</a>
     </nav>
 
-    <section class="detalle-hotel mb-4">
-      <div>
-        <img id="imagenHotel" class="detalle-hotel__portada" src="" alt="Fotografía del hotel">
-        <h1 class="titulo-seccion mt-3" id="nombreHotel">Hotel</h1>
-        <p class="texto-suave mb-2" id="ubicacionHotel"></p>
-        <div class="detalle-hotel__datos">
-          <p id="descripcionHotel"></p>
-        </div>
-        <div class="tarjeta-hotel__servicios" id="serviciosHotel"></div>
+    <div id="alertaHotel" class="mb-3"></div>
+
+    <section class="detalle-hotel">
+      <div class="detalle-hotel__contenido">
+
+        <article class="ficha-hotel">
+          <img id="imagenHotel" class="detalle-hotel__portada" src="" alt="Fotografía del hotel">
+          <h1 class="titulo-seccion mt-3" id="nombreHotel">Hotel</h1>
+          <p class="texto-suave mb-2" id="ubicacionHotel"></p>
+          <div class="tarjeta-hotel__servicios" id="serviciosHotel"></div>
+          <p class="detalle-hotel__datos" id="descripcionHotel"></p>
+        </article>
+
+        <section class="seccion seccion--compacta">
+          <div class="resultados__encabezado">
+            <div>
+              <h2 class="titulo-seccion mb-0">Elige tu habitación</h2>
+              <p class="texto-suave mb-0">
+                El precio es por semana; los días adicionales se cobran aparte.
+              </p>
+            </div>
+          </div>
+          <div id="listaHabitaciones" class="rejilla-habitaciones"></div>
+        </section>
+
+        <section class="seccion seccion--compacta">
+          <div class="resultados__encabezado">
+            <div>
+              <h2 class="titulo-seccion mb-0">Servicios adicionales</h2>
+              <p class="texto-suave mb-0">Marque los servicios que desea agregar a la estancia.</p>
+            </div>
+          </div>
+          <div id="listaServicios" class="rejilla-servicios"></div>
+        </section>
       </div>
 
-      <aside class="tarjeta">
-        <div class="tarjeta__cuerpo">
-          <h2 class="tarjeta__titulo">Tarifa por noche</h2>
-          <p class="precio-total mb-1" id="tarifaHotel"></p>
-          <p class="texto-ayuda mb-3" id="detalleTarifa"></p>
-          <p class="texto-suave mb-3">
-            El total de la reserva se calcula con las noches seleccionadas y los servicios
-            adicionales.
-          </p>
-          <a id="botonReservar" href="cliente-pago.html" class="btn btn-marca w-100">Reservar</a>
-        </div>
-      </aside>
-    </section>
-
-    <section class="seccion">
-      <h2 class="titulo-seccion">Habitaciones</h2>
-      <div id="tablaHabitaciones" class="mb-2"></div>
+      <aside class="detalle-hotel__lateral" id="panelResumen"></aside>
     </section>
 
     <section class="seccion">
@@ -92,15 +101,18 @@
   <script src="../js/validacion.js"></script>
   <script src="../js/datos.js"></script>
   <script src="../js/componentes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/app.js"></script>
-  <script src="../js/hotel.js"></script>
   <script>
     SYFT.pagina.iniciar({
       prefijo: '../',
       titulo: 'STAYFLOW | Cliente',
-      enlaceMarca: 'user-search.html'
+      enlaceMarca: 'user-search.html',
+      requiereSesion: true,
+      destinoSinSesion: 'user/user-search.html?auth=1'
     });
   </script>
+  <script src="../js/hotel.js"></script>
 </body>
 
 </html>
