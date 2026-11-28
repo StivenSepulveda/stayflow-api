@@ -91,8 +91,9 @@ Las dependencias solo apuntan hacia abajo: `routes` → `controllers` → `servi
 ## Front-end
 
 La carpeta `web/` contiene la interfaz de STAYFLOW construida con HTML5, CSS3, JavaScript
-clásico y Bootstrap 5.3.3. No requiere compilación: se abre con doble clic sobre
-`web/index.html` o se publica en cualquier servidor estático.
+clásico y Bootstrap 5.3.3. No requiere compilación, pero sí la API en ejecución. Sírvala
+con un servidor estático, por ejemplo `python -m http.server 8080`, y abra
+`http://127.0.0.1:8080`.
 
 ```
 web/
