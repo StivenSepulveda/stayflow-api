@@ -127,10 +127,10 @@ SYFT.auth = (function () {
       '      </div>' +
       '      <form id="formEntrar" class="modal-acceso__form" novalidate>' +
       '        <div class="campo">' +
-      '          <label class="campo__etiqueta" for="accesoCorreo">Correo electrónico</label>' +
-      '          <input class="campo__control" id="accesoCorreo" type="email" autocomplete="username"' +
-      '            placeholder="juan.perez@correo.com">' +
-      '          <span class="campo__error">Escriba un correo válido.</span>' +
+      '          <label class="campo__etiqueta" for="accesoCorreo">Usuario o correo electrónico</label>' +
+      '          <input class="campo__control" id="accesoCorreo" type="text" autocomplete="username"' +
+      '            placeholder="admin o admin@stayflow.com">' +
+      '          <span class="campo__error">Escriba su usuario o correo.</span>' +
       '        </div>' +
       '        <div class="campo">' +
       '          <label class="campo__etiqueta" for="accesoClave">Contraseña</label>' +
@@ -255,12 +255,13 @@ SYFT.auth = (function () {
     var correo = modal.querySelector('#accesoCorreo');
     var clave = modal.querySelector('#accesoClave');
     var rol = modal.querySelector('#accesoRol').value;
+    var usuario = correo.value.trim();
     var valido = true;
 
     SYFT.validacion.limpiarFormulario(formulario);
 
-    if (!SYFT.validacion.correo(correo.value)) {
-      SYFT.validacion.marcarError(correo, 'Escriba un correo válido.');
+    if (!SYFT.validacion.requerido(usuario)) {
+      SYFT.validacion.marcarError(correo, 'Escriba su usuario o correo.');
       valido = false;
     }
     if (clave.value.length < 8) {
@@ -274,7 +275,7 @@ SYFT.auth = (function () {
 
     var sesion = SYFT.sesion.guardar({
       nombre: rol === 'admin' ? 'Mario Lozano' : 'Juan Pérez',
-      correo: correo.value.trim(),
+      correo: usuario.indexOf('@') > -1 ? usuario : usuario + '@stayflow.local',
       rol: rol
     });
 
@@ -299,7 +300,7 @@ SYFT.auth = (function () {
       SYFT.validacion.marcarError(nombre, 'Escriba su nombre.');
       valido = false;
     }
-    if (!SYFT.validacion.correo(correo.value)) {
+    if (!/^[^\s@]+@[^\s@]+$/.test(correo.value.trim())) {
       SYFT.validacion.marcarError(correo, 'Escriba un correo válido.');
       valido = false;
     }
